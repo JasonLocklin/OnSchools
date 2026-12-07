@@ -1,0 +1,1921 @@
+{
+  "version": "2026-12-14",
+  "created": "2026-12-14",
+  "attribution": "Contains information licensed under the Open Government Licence - Ontario (https://www.ontario.ca/page/open-government-licence-ontario). The assessment data of the Education Quality and Accountability Office is used under licence.",
+  "tables": [
+    {
+      "table": "assessment_totals",
+      "file": "assessment_totals.parquet",
+      "description": "The figures of a whole assessment of an organisation, which are not totals of the subject rows of results: one row per organisation, school year, assessment, eligibility, administration and language. A student who is fully participating in any subject is not fully participating in all of them, so fully_participating_any_subject_count is not the sum of the subjects. The number of schools and the student questionnaire respondents are here too. Left out because they have one value in every row of the open data: release, is_provisional, students_registered_percent, students_registered_percent_na_reason, exempt_all_subjects_count, exempt_all_subjects_count_na_reason, exempt_all_subjects_percent, exempt_all_subjects_percent_na_reason, fully_participating_any_subject_count, fully_participating_any_subject_count_na_reason, fully_participating_any_subject_percent, fully_participating_any_subject_percent_na_reason, schools_count, schools_count_na_reason (release is always suppressed, is_provisional always 0).",
+      "key": "school_year, assessment, eligibility, administration, language, org_level, board_number, school_number",
+      "rows": 1236,
+      "bytes": 16174,
+      "sha256": "54df5e7700b85de9be3004e3bfabe86f9e9bad67c910766b0b71aeac2f4ba534",
+      "columns": [
+        {
+          "name": "school_year",
+          "type": "VARCHAR",
+          "description": "School year of the file, e.g. 2024-2025."
+        },
+        {
+          "name": "org_level",
+          "type": "VARCHAR",
+          "description": "Whose figures the row holds: province, board or school. Filter it first: a school, its board and the province are three rows."
+        },
+        {
+          "name": "board_number",
+          "type": "VARCHAR",
+          "description": "The board's number as the Ministry of Education writes it, B and five digits (B66176, where EQAO's files write 66176). `none` for the province row, never empty."
+        },
+        {
+          "name": "board_name",
+          "type": "VARCHAR",
+          "description": "Name of the board as written by EQAO that year. `none` on the province row. Not a key: join on board_number."
+        },
+        {
+          "name": "school_number",
+          "type": "VARCHAR",
+          "description": "The school's number as the Ministry of Education writes it, six digits (045253, where EQAO's files drop a leading zero, restored here). `none` for board and province rows, never empty."
+        },
+        {
+          "name": "school_name",
+          "type": "VARCHAR",
+          "description": "Name of the school as written by EQAO that year. `none` on board and province rows. Not a key: join on school_number."
+        },
+        {
+          "name": "assessment",
+          "type": "VARCHAR",
+          "description": "Assessment of the file: G3, G6, G9 or G10 (the Grade 10 OSSLT), TQ (teacher questionnaire) or PQ (principal questionnaire). This is the column that says which grade a result is for."
+        },
+        {
+          "name": "eligibility",
+          "type": "VARCHAR",
+          "description": "Grade 10 only: whether the students were first-time or previously eligible (EQAO's Eligibility). `none` where it does not apply, never empty."
+        },
+        {
+          "name": "administration",
+          "type": "VARCHAR",
+          "description": "Grade 10 only: the fall, spring or overall administration (EQAO's Administration). `none` where it does not apply, never empty. `overall` is the whole-year figure that reports usually show. Fall and spring are not parts of overall. A student who wrote in both counts in both and once in overall (EQAO reports the best result). So fall plus spring can exceed overall, and a school's fall or spring figure can even be a few students above its overall one (observed in the real data, 4 school-years of 5)."
+        },
+        {
+          "name": "language",
+          "type": "VARCHAR",
+          "description": "Language of the file, EQAO's Language column: english or french. Part of the key, so English and French rows of one organisation do not collide."
+        },
+        {
+          "name": "record_status",
+          "type": "VARCHAR",
+          "description": "Whether the record has results: filter results_provided to count the organisations with results (the other rows have none). Record-level message code from EQAO's Suppressed column: results_provided, withheld_for_privacy (every number of the record is withheld, not the same as release suppressed) or did_not_participate."
+        },
+        {
+          "name": "students_registered_count",
+          "type": "INTEGER",
+          "description": "Number of students registered for the assessment (any subject, exempt students included, Grades 3, 6 and 9)."
+        },
+        {
+          "name": "students_registered_count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why students_registered_count is empty; none when it has a value."
+        },
+        {
+          "name": "eligible_count",
+          "type": "INTEGER",
+          "description": "Number of eligible students (Grade 10)."
+        },
+        {
+          "name": "eligible_count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why eligible_count is empty; none when it has a value."
+        },
+        {
+          "name": "questionnaire_respondents_count",
+          "type": "INTEGER",
+          "description": "Number of students who answered the student questionnaire (the questionnaire files' total, not the respondents of one question)."
+        },
+        {
+          "name": "questionnaire_respondents_count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why questionnaire_respondents_count is empty; none when it has a value."
+        }
+      ]
+    },
+    {
+      "table": "board_outcomes",
+      "file": "board_outcomes.parquet",
+      "description": "One row per board (or the province) and indicator: the share of a board's secondary students who earned their credits by the end of Grade 10 or 11, or graduated in four or five years (the Ministry's School Board Achievements and Progress). Board rows carry the province's share.",
+      "key": "school_year, board_number, indicator",
+      "rows": 8,
+      "bytes": 4082,
+      "sha256": "4e6945db84171c5181cf6ac3cb5223bb8bbbd44e7d7c1b062d490976cc5485fd",
+      "columns": [
+        {
+          "name": "school_year",
+          "type": "VARCHAR",
+          "description": "School year of the release."
+        },
+        {
+          "name": "org_level",
+          "type": "VARCHAR",
+          "description": "board or province."
+        },
+        {
+          "name": "board_number",
+          "type": "VARCHAR",
+          "description": "The board's number, B and five digits (B66176); none on province rows."
+        },
+        {
+          "name": "board_name",
+          "type": "VARCHAR",
+          "description": "The board's name as the Ministry writes it; NA on province rows."
+        },
+        {
+          "name": "indicator",
+          "type": "VARCHAR",
+          "description": "What the share counts."
+        },
+        {
+          "name": "grade_9_cohort",
+          "type": "VARCHAR",
+          "description": "The school year the graduates entered Grade 9; none for the credits."
+        },
+        {
+          "name": "percent",
+          "type": "DOUBLE",
+          "description": "The share, from 0 to 100."
+        },
+        {
+          "name": "percent_na_reason",
+          "type": "VARCHAR",
+          "description": "Why percent is NA: not_available (N/A or - in the release); none when it is a number."
+        },
+        {
+          "name": "change_points",
+          "type": "DOUBLE",
+          "description": "The Ministry's Progress column: the change in the share since its previous report, in percentage points (2.5 is a rise from 80 to 82.5). The previous report's year is not stated in the table (inferred: the year before)."
+        },
+        {
+          "name": "change_points_na_reason",
+          "type": "VARCHAR",
+          "description": "Why change_points is NA: not_available (N/A or - in the release); none when it is a number."
+        },
+        {
+          "name": "province_percent",
+          "type": "DOUBLE",
+          "description": "The province's share of the same indicator, on board rows."
+        }
+      ]
+    },
+    {
+      "table": "boards",
+      "file": "boards.parquet",
+      "description": "One row per board and school year that EQAO's published figures name: its number, its name and how many of its schools have rows that year.",
+      "key": "school_year, board_number",
+      "rows": 5,
+      "bytes": 1808,
+      "sha256": "bd8a7b66d31557bcc58343931c3e426b7ecafe530b7c8c1d855da63026c35c1a",
+      "columns": [
+        {
+          "name": "school_year",
+          "type": "VARCHAR",
+          "description": "School year of the file, e.g. 2024-2025."
+        },
+        {
+          "name": "board_number",
+          "type": "VARCHAR",
+          "description": "The board's number as the Ministry of Education writes it, B and five digits (B66176, where EQAO's files write 66176)."
+        },
+        {
+          "name": "board_name",
+          "type": "VARCHAR",
+          "description": "Name of the board as written by EQAO that year. `none` on the province row. Not a key: join on board_number."
+        },
+        {
+          "name": "schools",
+          "type": "INTEGER",
+          "description": "Number of the board's schools that EQAO's published figures name that year."
+        }
+      ]
+    },
+    {
+      "table": "demographics",
+      "file": "demographics.parquet",
+      "description": "One row per school, board or province, school year and indicator: the share of students (or of school-aged children) with a characteristic: lower-income households, parents without a degree, special education, gifted, first language, newcomers. School shares are the Ministry's workbooks' (2022-23 to 2024-25, the years whose census shares come from the 2021 Census; 2023-24 is a preliminary release). Board and province shares are this dataset's calculation from the schools' shares, weighted by enrolment (source derived_from_schools); the province's special education and gifted shares come from the Ministry's counts. School rows carry the board's and the province's share. A school share of exactly 0 is as the Ministry publishes it (possibly a small share rounded, not stated by the Ministry).",
+      "key": "school_year, org_level, board_number, school_number, indicator",
+      "rows": 3032,
+      "bytes": 13689,
+      "sha256": "672f819dd70c63614387cb47cf7a80e45bef152e4b892218060b4df897985537",
+      "columns": [
+        {
+          "name": "school_year",
+          "type": "VARCHAR",
+          "description": "School year."
+        },
+        {
+          "name": "org_level",
+          "type": "VARCHAR",
+          "description": "Whose share the row holds: school, board or province."
+        },
+        {
+          "name": "board_number",
+          "type": "VARCHAR",
+          "description": "The board's number, B and five digits (B66176); none on province rows."
+        },
+        {
+          "name": "board_name",
+          "type": "VARCHAR",
+          "description": "The board's name as the Ministry writes it; NA on province rows."
+        },
+        {
+          "name": "school_number",
+          "type": "VARCHAR",
+          "description": "The school's number, six digits (045253); none on board and province rows."
+        },
+        {
+          "name": "school_name",
+          "type": "VARCHAR",
+          "description": "The school's name (as in school_directory); NA on board and province rows."
+        },
+        {
+          "name": "indicator",
+          "type": "VARCHAR",
+          "description": "What the share counts."
+        },
+        {
+          "name": "source",
+          "type": "VARCHAR",
+          "description": "Where the share comes from: school_information_workbook (schools), derived_from_schools (boards and province: the schools' shares weighted by their enrolment of the year), special_education_enrolment_over_workbook_enrolment (the province's special education and gifted: the Ministry's counts over the workbook's enrolment)."
+        },
+        {
+          "name": "population",
+          "type": "VARCHAR",
+          "description": "Whom the share is of: students (the school's students) or school_aged_children (every child of school age in the school's area: low_income only)."
+        },
+        {
+          "name": "basis",
+          "type": "VARCHAR",
+          "description": "Where the numerator comes from: census_2021 (the 2021 Census: low_income, parents_no_degree) or school_records."
+        },
+        {
+          "name": "count",
+          "type": "INTEGER",
+          "description": "Students with the characteristic: only on the province rows computed from the Ministry's counts."
+        },
+        {
+          "name": "count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why count is NA: not_in_source (no file gives a count); none when it is a count."
+        },
+        {
+          "name": "percent",
+          "type": "DOUBLE",
+          "description": "The share, from 0 to 100 (randomly rounded by the Ministry for a school)."
+        },
+        {
+          "name": "percent_na_reason",
+          "type": "VARCHAR",
+          "description": "Why percent is NA: suppressed (SP), no_data (N/D), not_reported (N/R), not_available (the Ministry's NA: the school has no such students or no figure); none when it is a number."
+        },
+        {
+          "name": "base_count",
+          "type": "INTEGER",
+          "description": "Students the board's or province's share is of: the enrolment of the schools averaged, or the workbook's enrolment summed. It repeats on every row of the same board, year and indicator: never add it across indicators."
+        },
+        {
+          "name": "base_count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why base_count is NA: not_in_source (school rows); none when it is a count."
+        },
+        {
+          "name": "board_percent",
+          "type": "DOUBLE",
+          "description": "The board's share of the same indicator and year, on school rows; NA where the board has none."
+        },
+        {
+          "name": "province_percent",
+          "type": "DOUBLE",
+          "description": "The province's share of the same indicator and year, on school and board rows."
+        }
+      ]
+    },
+    {
+      "table": "enrolment",
+      "file": "enrolment.parquet",
+      "description": "One row per school and school year: the students enrolled, from the Ministry's enrolment by school (rounded to 5 from 2018-2019; fewer than 10 suppressed). There is no row for a board: add its schools, and count the rows with no count beside the sum. A school's 2024-25 count also appears in the information workbook, another release; the two differ for a few schools.",
+      "key": "school_year, school_number",
+      "rows": 1706,
+      "bytes": 9245,
+      "sha256": "23729eb9a4240961d0a810503374c0915f4dee62b6bf405ca58e920148868a16",
+      "columns": [
+        {
+          "name": "school_year",
+          "type": "VARCHAR",
+          "description": "School year."
+        },
+        {
+          "name": "board_number",
+          "type": "VARCHAR",
+          "description": "The board's number, B and five digits (B66176)."
+        },
+        {
+          "name": "board_name",
+          "type": "VARCHAR",
+          "description": "The board's name as the Ministry writes it."
+        },
+        {
+          "name": "school_number",
+          "type": "VARCHAR",
+          "description": "The school's number, six digits (045253)."
+        },
+        {
+          "name": "school_name",
+          "type": "VARCHAR",
+          "description": "The school's name (as in school_directory)."
+        },
+        {
+          "name": "count",
+          "type": "INTEGER",
+          "description": "Students enrolled, rounded to 5 by the Ministry from 2018-2019 (the earlier years are not rounded)."
+        },
+        {
+          "name": "count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why count is NA: suppressed (fewer than 10), not_in_source (a school of the information workbook the enrolment file does not list); none when it is a count."
+        }
+      ]
+    },
+    {
+      "table": "enrolment_by_grade",
+      "file": "enrolment_by_grade.parquet",
+      "description": "One row per school, school year and grade (JK, SK, 1 to 12): the students enrolled in the grade, from the Ministry's enrolment by grade (rounded to 5; fewer than 10 suppressed). A school's grades do not add up to its enrolment exactly, because of the rounding. There is no row for a board.",
+      "key": "school_year, school_number, grade",
+      "rows": 1736,
+      "bytes": 9002,
+      "sha256": "0a7411e441e1072dcfce93cc16b848c1357ca491e5f58ce2cf3d0c3a5da96273",
+      "columns": [
+        {
+          "name": "school_year",
+          "type": "VARCHAR",
+          "description": "School year."
+        },
+        {
+          "name": "board_number",
+          "type": "VARCHAR",
+          "description": "The board's number, B and five digits (B66176)."
+        },
+        {
+          "name": "board_name",
+          "type": "VARCHAR",
+          "description": "The board's name as the Ministry writes it."
+        },
+        {
+          "name": "school_number",
+          "type": "VARCHAR",
+          "description": "The school's number, six digits (045253)."
+        },
+        {
+          "name": "school_name",
+          "type": "VARCHAR",
+          "description": "The school's name (as in school_directory)."
+        },
+        {
+          "name": "grade",
+          "type": "VARCHAR",
+          "description": "The grade enrolled: JK, SK (the Ministry's Kindergarten), 1 to 12. Sort with grade_order."
+        },
+        {
+          "name": "count",
+          "type": "INTEGER",
+          "description": "Students enrolled in the grade, rounded to 5."
+        },
+        {
+          "name": "count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why count is NA: suppressed (fewer than 10), not_applicable (a grade the school does not teach); none when it is a count."
+        },
+        {
+          "name": "grade_order",
+          "type": "INTEGER",
+          "description": "The grade's place in order: JK 1, SK 2, Grade 1 to 12 as 3 to 14."
+        }
+      ]
+    },
+    {
+      "table": "levels",
+      "file": "levels.parquet",
+      "description": "How all students did, level by level: one row per organisation, school year, assessment, eligibility, administration, language, subject and outcome. The outcome is the level reached (below_level_1 to level_4 in Grades 3, 6 and 9) or successful / not_yet_successful (Grade 10). The totals of other rows (level 3 or 4, below level 3, with an achievement level) are not rows here. level_3_or_4 is met_standard_count in results. The outcomes of one organisation add up to fully_participating_count, which is repeated on each of them: do not add it up over the rows. Left out because they have one value in every row of the open data: release, is_provisional (release is always suppressed, is_provisional always 0).",
+      "key": "school_year, assessment, eligibility, administration, language, org_level, board_number, school_number, subject, outcome",
+      "rows": 15838,
+      "bytes": 56846,
+      "sha256": "93965f4669f701e6b5b6c0f1531f4de3b413dc93545f8f0f4c6a55f6847fca8c",
+      "columns": [
+        {
+          "name": "school_year",
+          "type": "VARCHAR",
+          "description": "School year of the file, e.g. 2024-2025."
+        },
+        {
+          "name": "org_level",
+          "type": "VARCHAR",
+          "description": "Whose figures the row holds: province, board or school. Filter it first: a school, its board and the province are three rows."
+        },
+        {
+          "name": "board_number",
+          "type": "VARCHAR",
+          "description": "The board's number as the Ministry of Education writes it, B and five digits (B66176, where EQAO's files write 66176). `none` for the province row, never empty."
+        },
+        {
+          "name": "board_name",
+          "type": "VARCHAR",
+          "description": "Name of the board as written by EQAO that year. `none` on the province row. Not a key: join on board_number."
+        },
+        {
+          "name": "school_number",
+          "type": "VARCHAR",
+          "description": "The school's number as the Ministry of Education writes it, six digits (045253, where EQAO's files drop a leading zero, restored here). `none` for board and province rows, never empty."
+        },
+        {
+          "name": "school_name",
+          "type": "VARCHAR",
+          "description": "Name of the school as written by EQAO that year. `none` on board and province rows. Not a key: join on school_number."
+        },
+        {
+          "name": "assessment",
+          "type": "VARCHAR",
+          "description": "Assessment of the file: G3, G6, G9 or G10 (the Grade 10 OSSLT), TQ (teacher questionnaire) or PQ (principal questionnaire). This is the column that says which grade a result is for."
+        },
+        {
+          "name": "eligibility",
+          "type": "VARCHAR",
+          "description": "Grade 10 only: whether the students were first-time or previously eligible (EQAO's Eligibility). `none` where it does not apply, never empty."
+        },
+        {
+          "name": "administration",
+          "type": "VARCHAR",
+          "description": "Grade 10 only: the fall, spring or overall administration (EQAO's Administration). `none` where it does not apply, never empty. `overall` is the whole-year figure that reports usually show. Fall and spring are not parts of overall. A student who wrote in both counts in both and once in overall (EQAO reports the best result). So fall plus spring can exceed overall, and a school's fall or spring figure can even be a few students above its overall one (observed in the real data, 4 school-years of 5)."
+        },
+        {
+          "name": "language",
+          "type": "VARCHAR",
+          "description": "Language of the file, EQAO's Language column: english or french. Part of the key, so English and French rows of one organisation do not collide."
+        },
+        {
+          "name": "record_status",
+          "type": "VARCHAR",
+          "description": "Whether the record has results: filter results_provided to count the organisations with results (the other rows have none). Record-level message code from EQAO's Suppressed column: results_provided, withheld_for_privacy (every number of the record is withheld, not the same as release suppressed) or did_not_participate."
+        },
+        {
+          "name": "subject",
+          "type": "VARCHAR",
+          "description": "reading, writing or mathematics (Grade 9: mathematics only), or literacy for the Grade 10 OSSLT. The dictionary's column_values lists the subjects of each assessment."
+        },
+        {
+          "name": "outcome",
+          "type": "VARCHAR",
+          "description": "What the row counts: the level reached (below_level_1, level_1, level_2, level_3, level_4) or, for Grade 10, successful or not_yet_successful. below_level_1 is EQAO's NE1 (not enough evidence for level 1)."
+        },
+        {
+          "name": "outcome_order",
+          "type": "INTEGER",
+          "description": "Position of the outcome on the level scale (below_level_1 = 0 to level_4 = 4). Empty for the Grade 10 outcomes. Sort on this, never on the outcome text."
+        },
+        {
+          "name": "count",
+          "type": "INTEGER",
+          "description": "Number of fully participating students with this outcome. A whole number, empty where count_na_reason says why."
+        },
+        {
+          "name": "count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why count is empty; none when it has a value."
+        },
+        {
+          "name": "percent",
+          "type": "DOUBLE",
+          "description": "The percent EQAO publishes for the outcome, from 0 to 100, of fully_participating_count. Empty where percent_na_reason says why."
+        },
+        {
+          "name": "percent_na_reason",
+          "type": "VARCHAR",
+          "description": "Why percent is empty; none when it has a value."
+        },
+        {
+          "name": "base_count",
+          "type": "INTEGER",
+          "description": "Number of fully participating students (those with an achievement level, Grade 10: with an outcome) that count and percent are of. The same on every outcome row of the organisation. Do not add it up over rows."
+        },
+        {
+          "name": "base_count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why base_count is empty; none when it has a value."
+        },
+        {
+          "name": "board_percent",
+          "type": "DOUBLE",
+          "description": "percent of the board the school belongs to, beside the row to compare with. Empty where that figure is empty or does not apply (a board row has no board figure)."
+        },
+        {
+          "name": "province_percent",
+          "type": "DOUBLE",
+          "description": "percent of the province, in the row's language, beside the row to compare with. Empty where that figure is empty or does not apply (a board row has no board figure)."
+        }
+      ]
+    },
+    {
+      "table": "levels_by_group",
+      "file": "levels_by_group.parquet",
+      "description": "How student groups did, level by level: one row per organisation, school year, assessment, eligibility, administration, language, subject, student group (group_type, subgroup) and outcome, as in levels. The groups overlap, so rows of different groups never add up to everyone. The outcomes of one group add up to the group's fully_participating_count. Left out because they have one value in every row of the open data: release, is_provisional (release is always suppressed, is_provisional always 0).",
+      "key": "school_year, assessment, eligibility, administration, language, org_level, board_number, school_number, subject, subgroup, outcome",
+      "rows": 61310,
+      "bytes": 157548,
+      "sha256": "37c766463f1b6c9e16700eed610ad469a8f054332473ec1d9fcdcf99503302cd",
+      "columns": [
+        {
+          "name": "school_year",
+          "type": "VARCHAR",
+          "description": "School year of the file, e.g. 2024-2025."
+        },
+        {
+          "name": "org_level",
+          "type": "VARCHAR",
+          "description": "Whose figures the row holds: province, board or school. Filter it first: a school, its board and the province are three rows."
+        },
+        {
+          "name": "board_number",
+          "type": "VARCHAR",
+          "description": "The board's number as the Ministry of Education writes it, B and five digits (B66176, where EQAO's files write 66176). `none` for the province row, never empty."
+        },
+        {
+          "name": "board_name",
+          "type": "VARCHAR",
+          "description": "Name of the board as written by EQAO that year. `none` on the province row. Not a key: join on board_number."
+        },
+        {
+          "name": "school_number",
+          "type": "VARCHAR",
+          "description": "The school's number as the Ministry of Education writes it, six digits (045253, where EQAO's files drop a leading zero, restored here). `none` for board and province rows, never empty."
+        },
+        {
+          "name": "school_name",
+          "type": "VARCHAR",
+          "description": "Name of the school as written by EQAO that year. `none` on board and province rows. Not a key: join on school_number."
+        },
+        {
+          "name": "assessment",
+          "type": "VARCHAR",
+          "description": "Assessment of the file: G3, G6, G9 or G10 (the Grade 10 OSSLT), TQ (teacher questionnaire) or PQ (principal questionnaire). This is the column that says which grade a result is for."
+        },
+        {
+          "name": "eligibility",
+          "type": "VARCHAR",
+          "description": "Grade 10 only: whether the students were first-time or previously eligible (EQAO's Eligibility). `none` where it does not apply, never empty."
+        },
+        {
+          "name": "administration",
+          "type": "VARCHAR",
+          "description": "Grade 10 only: the fall, spring or overall administration (EQAO's Administration). `none` where it does not apply, never empty. `overall` is the whole-year figure that reports usually show. Fall and spring are not parts of overall. A student who wrote in both counts in both and once in overall (EQAO reports the best result). So fall plus spring can exceed overall, and a school's fall or spring figure can even be a few students above its overall one (observed in the real data, 4 school-years of 5)."
+        },
+        {
+          "name": "language",
+          "type": "VARCHAR",
+          "description": "Language of the file, EQAO's Language column: english or french. Part of the key, so English and French rows of one organisation do not collide."
+        },
+        {
+          "name": "record_status",
+          "type": "VARCHAR",
+          "description": "Whether the record has results: filter results_provided to count the organisations with results (the other rows have none). Record-level message code from EQAO's Suppressed column: results_provided, withheld_for_privacy (every number of the record is withheld, not the same as release suppressed) or did_not_participate."
+        },
+        {
+          "name": "subject",
+          "type": "VARCHAR",
+          "description": "reading, writing or mathematics (Grade 9: mathematics only), or literacy for the Grade 10 OSSLT. The dictionary's column_values lists the subjects of each assessment."
+        },
+        {
+          "name": "group_type",
+          "type": "VARCHAR",
+          "description": "What kind of group the row is for: gender, language_learner, special_education_needs, french_immersion, accommodations or course_type (Grade 10)."
+        },
+        {
+          "name": "subgroup",
+          "type": "VARCHAR",
+          "description": "The student group: male, female, english_language_learner, special_education_needs, french_immersion, accommodated_iep_only, accommodated_iep_and_iprc, academic_course, applied_course, locally_developed_course, esl_eld_course or other_course."
+        },
+        {
+          "name": "outcome",
+          "type": "VARCHAR",
+          "description": "What the row counts: the level reached (below_level_1 to level_4) or, for Grade 10, successful or not_yet_successful."
+        },
+        {
+          "name": "outcome_order",
+          "type": "INTEGER",
+          "description": "Position of the outcome on the level scale (below_level_1 = 0 to level_4 = 4). Empty for the Grade 10 outcomes."
+        },
+        {
+          "name": "count",
+          "type": "INTEGER",
+          "description": "Number of fully participating students of the group with this outcome."
+        },
+        {
+          "name": "count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why count is empty; none when it has a value."
+        },
+        {
+          "name": "percent",
+          "type": "DOUBLE",
+          "description": "The percent EQAO publishes for the outcome, of the group's fully_participating_count."
+        },
+        {
+          "name": "percent_na_reason",
+          "type": "VARCHAR",
+          "description": "Why percent is empty; none when it has a value."
+        },
+        {
+          "name": "base_count",
+          "type": "INTEGER",
+          "description": "Number of fully participating students of the group that count and percent are of. The same on every outcome row of the group. Do not add it up over rows."
+        },
+        {
+          "name": "base_count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why base_count is empty; none when it has a value."
+        },
+        {
+          "name": "all_students_percent",
+          "type": "DOUBLE",
+          "description": "percent of all students of the same organisation (the row of the table without groups that this row is a part of), beside the row to compare with. Empty where that figure is empty or does not apply (a board row has no board figure)."
+        },
+        {
+          "name": "board_percent",
+          "type": "DOUBLE",
+          "description": "percent of the board the school belongs to, beside the row to compare with. Empty where that figure is empty or does not apply (a board row has no board figure)."
+        },
+        {
+          "name": "province_percent",
+          "type": "DOUBLE",
+          "description": "percent of the province, in the row's language, beside the row to compare with. Empty where that figure is empty or does not apply (a board row has no board figure)."
+        }
+      ]
+    },
+    {
+      "table": "participation",
+      "file": "participation.parquet",
+      "description": "Who took part: one row per organisation, school year, assessment, eligibility, administration, language, subject and participation status (status). The population is the registered students. The registered students are beside each row (registered_count). The share that met the standard is beside it as context (met_standard_percent). The statuses add up to registered_count in Grades 3, 6 and 9, and in Grade 10 once the exempt are left out (observed on the real data of 2021-2022 to 2025-2026: every group with nothing withheld but two province rows of 2023-2024, previously eligible, fall and overall, which are one student off). The build checks it and warns. Left out because they have one value in every row of the open data: release, is_provisional (release is always suppressed, is_provisional always 0).",
+      "key": "school_year, assessment, eligibility, administration, language, org_level, board_number, school_number, subject, status",
+      "rows": 13086,
+      "bytes": 44460,
+      "sha256": "59efb1fd83d5ed4432f1e7da1a717ccfa5f2bffa34b654c93ff7471d918009f8",
+      "columns": [
+        {
+          "name": "school_year",
+          "type": "VARCHAR",
+          "description": "School year of the file, e.g. 2024-2025."
+        },
+        {
+          "name": "org_level",
+          "type": "VARCHAR",
+          "description": "Whose figures the row holds: province, board or school. Filter it first: a school, its board and the province are three rows."
+        },
+        {
+          "name": "board_number",
+          "type": "VARCHAR",
+          "description": "The board's number as the Ministry of Education writes it, B and five digits (B66176, where EQAO's files write 66176). `none` for the province row, never empty."
+        },
+        {
+          "name": "board_name",
+          "type": "VARCHAR",
+          "description": "Name of the board as written by EQAO that year. `none` on the province row. Not a key: join on board_number."
+        },
+        {
+          "name": "school_number",
+          "type": "VARCHAR",
+          "description": "The school's number as the Ministry of Education writes it, six digits (045253, where EQAO's files drop a leading zero, restored here). `none` for board and province rows, never empty."
+        },
+        {
+          "name": "school_name",
+          "type": "VARCHAR",
+          "description": "Name of the school as written by EQAO that year. `none` on board and province rows. Not a key: join on school_number."
+        },
+        {
+          "name": "assessment",
+          "type": "VARCHAR",
+          "description": "Assessment of the file: G3, G6, G9 or G10 (the Grade 10 OSSLT), TQ (teacher questionnaire) or PQ (principal questionnaire). This is the column that says which grade a result is for."
+        },
+        {
+          "name": "eligibility",
+          "type": "VARCHAR",
+          "description": "Grade 10 only: whether the students were first-time or previously eligible (EQAO's Eligibility). `none` where it does not apply, never empty."
+        },
+        {
+          "name": "administration",
+          "type": "VARCHAR",
+          "description": "Grade 10 only: the fall, spring or overall administration (EQAO's Administration). `none` where it does not apply, never empty. `overall` is the whole-year figure that reports usually show. Fall and spring are not parts of overall. A student who wrote in both counts in both and once in overall (EQAO reports the best result). So fall plus spring can exceed overall, and a school's fall or spring figure can even be a few students above its overall one (observed in the real data, 4 school-years of 5)."
+        },
+        {
+          "name": "language",
+          "type": "VARCHAR",
+          "description": "Language of the file, EQAO's Language column: english or french. Part of the key, so English and French rows of one organisation do not collide."
+        },
+        {
+          "name": "record_status",
+          "type": "VARCHAR",
+          "description": "Whether the record has results: filter results_provided to count the organisations with results (the other rows have none). Record-level message code from EQAO's Suppressed column: results_provided, withheld_for_privacy (every number of the record is withheld, not the same as release suppressed) or did_not_participate."
+        },
+        {
+          "name": "subject",
+          "type": "VARCHAR",
+          "description": "reading, writing or mathematics (Grade 9: mathematics only), or literacy for the Grade 10 OSSLT. The dictionary's column_values lists the subjects of each assessment."
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "description": "The participation status the row counts: fully_participating, exempt, absent, no_data and, in Grade 10 only, deferred, osslc (fulfilling the OSSLT requirement by the OSSLC course) or insufficient_evidence. Not every assessment publishes every status (observed: Grade 9 has only fully_participating and no_data): the dictionary's column_values lists the statuses of each assessment."
+        },
+        {
+          "name": "count",
+          "type": "INTEGER",
+          "description": "Number of registered students with this status."
+        },
+        {
+          "name": "count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why count is empty; none when it has a value."
+        },
+        {
+          "name": "percent",
+          "type": "DOUBLE",
+          "description": "The percent EQAO publishes, of the registered students."
+        },
+        {
+          "name": "percent_na_reason",
+          "type": "VARCHAR",
+          "description": "Why percent is empty; none when it has a value."
+        },
+        {
+          "name": "base_count",
+          "type": "INTEGER",
+          "description": "Number of students registered for the assessment of this subject (Grade 10: the eligible students, the exempt not among the statuses that add up to it) that the percent is of. The same on every status row of the organisation. Do not add it up over rows."
+        },
+        {
+          "name": "base_count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why base_count is empty; none when it has a value."
+        },
+        {
+          "name": "met_standard_percent",
+          "type": "DOUBLE",
+          "description": "Context from results: the percent of the organisation's fully participating students who met the standard, for the same subject and administration."
+        },
+        {
+          "name": "met_standard_percent_na_reason",
+          "type": "VARCHAR",
+          "description": "Why met_standard_percent is empty; none when it has a value."
+        },
+        {
+          "name": "board_percent",
+          "type": "DOUBLE",
+          "description": "percent of the board the school belongs to, beside the row to compare with. Empty where that figure is empty or does not apply (a board row has no board figure)."
+        },
+        {
+          "name": "province_percent",
+          "type": "DOUBLE",
+          "description": "percent of the province, in the row's language, beside the row to compare with. Empty where that figure is empty or does not apply (a board row has no board figure)."
+        }
+      ]
+    },
+    {
+      "table": "profile",
+      "file": "profile.parquet",
+      "description": "Who the students are: one row per organisation, school year, assessment, eligibility, administration, language, subject, characteristic and category. A program (English language learner, special education needs, French Immersion, ALF, PANA, accommodated, provisioned) is a characteristic with the category yes. A characteristic with several values (gender, first language, born outside Canada, time in Canada, year entered the school or the board, Grade 10 course type) has one row per category, and its categories add up to base_count except where noted. Programs do not add up to anything. Left out because they have one value in every row of the open data: release, is_provisional (release is always suppressed, is_provisional always 0).",
+      "key": "school_year, assessment, eligibility, administration, language, org_level, board_number, school_number, subject, characteristic, category",
+      "rows": 9938,
+      "bytes": 40047,
+      "sha256": "d03c74e791172af6b13eb5d94106a4226c78882eced9adeadb9586d13bd6eea2",
+      "columns": [
+        {
+          "name": "school_year",
+          "type": "VARCHAR",
+          "description": "School year of the file, e.g. 2024-2025."
+        },
+        {
+          "name": "org_level",
+          "type": "VARCHAR",
+          "description": "Whose figures the row holds: province, board or school. Filter it first: a school, its board and the province are three rows."
+        },
+        {
+          "name": "board_number",
+          "type": "VARCHAR",
+          "description": "The board's number as the Ministry of Education writes it, B and five digits (B66176, where EQAO's files write 66176). `none` for the province row, never empty."
+        },
+        {
+          "name": "board_name",
+          "type": "VARCHAR",
+          "description": "Name of the board as written by EQAO that year. `none` on the province row. Not a key: join on board_number."
+        },
+        {
+          "name": "school_number",
+          "type": "VARCHAR",
+          "description": "The school's number as the Ministry of Education writes it, six digits (045253, where EQAO's files drop a leading zero, restored here). `none` for board and province rows, never empty."
+        },
+        {
+          "name": "school_name",
+          "type": "VARCHAR",
+          "description": "Name of the school as written by EQAO that year. `none` on board and province rows. Not a key: join on school_number."
+        },
+        {
+          "name": "assessment",
+          "type": "VARCHAR",
+          "description": "Assessment of the file: G3, G6, G9 or G10 (the Grade 10 OSSLT), TQ (teacher questionnaire) or PQ (principal questionnaire). This is the column that says which grade a result is for."
+        },
+        {
+          "name": "eligibility",
+          "type": "VARCHAR",
+          "description": "Grade 10 only: whether the students were first-time or previously eligible (EQAO's Eligibility). `none` where it does not apply, never empty."
+        },
+        {
+          "name": "administration",
+          "type": "VARCHAR",
+          "description": "Grade 10 only: the fall, spring or overall administration (EQAO's Administration). `none` where it does not apply, never empty. `overall` is the whole-year figure that reports usually show. Fall and spring are not parts of overall. A student who wrote in both counts in both and once in overall (EQAO reports the best result). So fall plus spring can exceed overall, and a school's fall or spring figure can even be a few students above its overall one (observed in the real data, 4 school-years of 5)."
+        },
+        {
+          "name": "language",
+          "type": "VARCHAR",
+          "description": "Language of the file, EQAO's Language column: english or french. Part of the key, so English and French rows of one organisation do not collide."
+        },
+        {
+          "name": "record_status",
+          "type": "VARCHAR",
+          "description": "Whether the record has results: filter results_provided to count the organisations with results (the other rows have none). Record-level message code from EQAO's Suppressed column: results_provided, withheld_for_privacy (every number of the record is withheld, not the same as release suppressed) or did_not_participate."
+        },
+        {
+          "name": "subject",
+          "type": "VARCHAR",
+          "description": "The subject of the fully participating students counted (reading, writing or mathematics, Grade 9: mathematics, Grade 10: literacy), or `none` for a characteristic EQAO counts over the fully participating students of any subject (Grades 3 and 6: gender, year entered the school or the board, the programs)."
+        },
+        {
+          "name": "characteristic",
+          "type": "VARCHAR",
+          "description": "What is described: gender, first_language, born_outside_canada, time_in_canada, year_entered_school, year_entered_board, program_course (Grade 10 course type), english_language_learner, special_education_needs, special_education_needs_accommodated, accommodated, french_immersion_math, french_immersion_read_write, alf_support, pana_support, provisioned, ..."
+        },
+        {
+          "name": "category",
+          "type": "VARCHAR",
+          "description": "The category of the characteristic: male, female, no_data, yes, no, under_1_year and others. english_or_french is the first language that is not another one, and yes is a program."
+        },
+        {
+          "name": "count",
+          "type": "INTEGER",
+          "description": "Number of fully participating students in this category."
+        },
+        {
+          "name": "count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why count is empty; none when it has a value."
+        },
+        {
+          "name": "percent",
+          "type": "DOUBLE",
+          "description": "The percent EQAO publishes. It is a percent of the group EQAO's definition of the characteristic names: often all the fully participating students (base_count), for some a subgroup (for example the accommodated special education students are a percent of the students with special education needs). Do not recompute it from count and base_count."
+        },
+        {
+          "name": "percent_na_reason",
+          "type": "VARCHAR",
+          "description": "Why percent is empty; none when it has a value."
+        },
+        {
+          "name": "base_count",
+          "type": "INTEGER",
+          "description": "Number of fully participating students (of the subject, or of any subject where subject is none) of the same organisation, administration and subject. The published percent of a characteristic is not always of this group (see percent). The same on every row of the organisation, administration and subject. Do not add it up over rows."
+        },
+        {
+          "name": "base_count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why base_count is empty; none when it has a value."
+        },
+        {
+          "name": "board_percent",
+          "type": "DOUBLE",
+          "description": "percent of the board the school belongs to, beside the row to compare with. Empty where that figure is empty or does not apply (a board row has no board figure)."
+        },
+        {
+          "name": "province_percent",
+          "type": "DOUBLE",
+          "description": "percent of the province, in the row's language, beside the row to compare with. Empty where that figure is empty or does not apply (a board row has no board figure)."
+        }
+      ]
+    },
+    {
+      "table": "province_summary",
+      "file": "province_summary.parquet",
+      "description": "One row per school year, assessment and subject: Ontario's share of students at or above the provincial standard over both languages, computed by this dataset from EQAO's counts (EQAO publishes the province once per language: those rows are in results). Grade 10: first-time and previously eligible students together, both administrations. Made from results when read.",
+      "key": "school_year, assessment, subject",
+      "rows": 40,
+      "bytes": 3015,
+      "sha256": "40c40f16066af54392ac8a8be554be007d1c5f8b6f58d411d68ebc81c5d6b7e2",
+      "columns": [
+        {
+          "name": "school_year",
+          "type": "VARCHAR",
+          "description": "School year."
+        },
+        {
+          "name": "assessment",
+          "type": "VARCHAR",
+          "description": "G3, G6, G9 or G10 (the OSSLT)."
+        },
+        {
+          "name": "subject",
+          "type": "VARCHAR",
+          "description": "The subject."
+        },
+        {
+          "name": "fully_participating_count",
+          "type": "INTEGER",
+          "description": "Fully participating students, English and French together (Grade 10: eligible students with an outcome)."
+        },
+        {
+          "name": "met_standard_count",
+          "type": "INTEGER",
+          "description": "Of them, students at or above the standard (Grade 10: successful)."
+        },
+        {
+          "name": "met_standard_percent",
+          "type": "DOUBLE",
+          "description": "met_standard_count over fully_participating_count, as a percent rounded to one decimal: computed, not EQAO's."
+        }
+      ]
+    },
+    {
+      "table": "questionnaire",
+      "file": "questionnaire.parquet",
+      "description": "What respondents answered: one row per organisation, school year, assessment, eligibility, administration, language, respondent (student, teacher, principal), subject (the tested subject of Grade 3 and 6 students), grade_taught (teachers), school_level (principals), question and response. The student questionnaire is in the Grade 3, 6, 9 and 10 files, the teacher and principal questionnaires have board and province rows only. respondents_count is the number who answered the question (its responses added up, missing included): the same on every response row of a question. Respondents by gender are in questionnaire_by_group. Left out because they have one value in every row of the open data: release, is_provisional, respondent, grade_taught, respondent_school_level (release is always suppressed, is_provisional always 0).",
+      "key": "school_year, assessment, eligibility, administration, language, org_level, board_number, school_number, subject, question, response",
+      "rows": 502152,
+      "bytes": 790274,
+      "sha256": "e4a65b2f5acdf37e129c0cafd1a0ae8c082d4f8c3c8a04cfbcb6f135c57903ce",
+      "columns": [
+        {
+          "name": "school_year",
+          "type": "VARCHAR",
+          "description": "School year of the file, e.g. 2024-2025."
+        },
+        {
+          "name": "org_level",
+          "type": "VARCHAR",
+          "description": "Whose figures the row holds: province, board or school. Filter it first: a school, its board and the province are three rows."
+        },
+        {
+          "name": "board_number",
+          "type": "VARCHAR",
+          "description": "The board's number as the Ministry of Education writes it, B and five digits (B66176, where EQAO's files write 66176). `none` for the province row, never empty."
+        },
+        {
+          "name": "board_name",
+          "type": "VARCHAR",
+          "description": "Name of the board as written by EQAO that year. `none` on the province row. Not a key: join on board_number."
+        },
+        {
+          "name": "school_number",
+          "type": "VARCHAR",
+          "description": "The school's number as the Ministry of Education writes it, six digits (045253, where EQAO's files drop a leading zero, restored here). `none` for board and province rows, never empty."
+        },
+        {
+          "name": "school_name",
+          "type": "VARCHAR",
+          "description": "Name of the school as written by EQAO that year. `none` on board and province rows. Not a key: join on school_number."
+        },
+        {
+          "name": "assessment",
+          "type": "VARCHAR",
+          "description": "Assessment of the file: G3, G6, G9 or G10 (the Grade 10 OSSLT), TQ (teacher questionnaire) or PQ (principal questionnaire). This is the column that says which grade a result is for."
+        },
+        {
+          "name": "eligibility",
+          "type": "VARCHAR",
+          "description": "Grade 10 only: whether the students were first-time or previously eligible (EQAO's Eligibility). `none` where it does not apply, never empty."
+        },
+        {
+          "name": "administration",
+          "type": "VARCHAR",
+          "description": "Grade 10 only: the fall, spring or overall administration (EQAO's Administration). `none` where it does not apply, never empty. `overall` is the whole-year figure that reports usually show. Fall and spring are not parts of overall. A student who wrote in both counts in both and once in overall (EQAO reports the best result). So fall plus spring can exceed overall, and a school's fall or spring figure can even be a few students above its overall one (observed in the real data, 4 school-years of 5)."
+        },
+        {
+          "name": "language",
+          "type": "VARCHAR",
+          "description": "Language of the file, EQAO's Language column: english or french. Part of the key, so English and French rows of one organisation do not collide."
+        },
+        {
+          "name": "record_status",
+          "type": "VARCHAR",
+          "description": "Whether the record has results: filter results_provided to count the organisations with results (the other rows have none). Record-level message code from EQAO's Suppressed column: results_provided, withheld_for_privacy (every number of the record is withheld, not the same as release suppressed) or did_not_participate."
+        },
+        {
+          "name": "subject",
+          "type": "VARCHAR",
+          "description": "The subject population of the answer (Grades 3 and 6: reading, writing or mathematics, the test the student wrote). `none` otherwise."
+        },
+        {
+          "name": "question",
+          "type": "VARCHAR",
+          "description": "The question or statement, one name per concept across years. Its wording is in question_text."
+        },
+        {
+          "name": "question_text",
+          "type": "VARCHAR",
+          "description": "EQAO's wording of the question in that school year, from the text of its source columns (the part its answers share). Empty where EQAO gives no text."
+        },
+        {
+          "name": "response",
+          "type": "VARCHAR",
+          "description": "The answer, as the readable label of EQAO's response code (agree, not_sure, strongly_agree, response_missing, ...)."
+        },
+        {
+          "name": "response_order",
+          "type": "INTEGER",
+          "description": "The position of response on its question's scale (arrange(response_order) sorts strongly_disagree to strongly_agree, never to always), in the order of EQAO's codes. Empty where they give no order."
+        },
+        {
+          "name": "count",
+          "type": "INTEGER",
+          "description": "Number of respondents who gave this response."
+        },
+        {
+          "name": "count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why count is empty; none when it has a value."
+        },
+        {
+          "name": "percent",
+          "type": "DOUBLE",
+          "description": "The percent EQAO publishes, of the respondents to the question."
+        },
+        {
+          "name": "percent_na_reason",
+          "type": "VARCHAR",
+          "description": "Why percent is empty; none when it has a value."
+        },
+        {
+          "name": "base_count",
+          "type": "INTEGER",
+          "description": "Number of respondents to the question: its responses added up, response_missing included. Empty if any response is withheld, with the reason beside it. The same on every response row of the question. Do not add it up over rows."
+        },
+        {
+          "name": "base_count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why base_count is empty; none when it has a value."
+        },
+        {
+          "name": "board_percent",
+          "type": "DOUBLE",
+          "description": "percent of the board the school belongs to, beside the row to compare with. Empty where that figure is empty or does not apply (a board row has no board figure)."
+        },
+        {
+          "name": "province_percent",
+          "type": "DOUBLE",
+          "description": "percent of the province, in the row's language, beside the row to compare with. Empty where that figure is empty or does not apply (a board row has no board figure)."
+        }
+      ]
+    },
+    {
+      "table": "results",
+      "file": "results.parquet",
+      "description": "How all students did: one row per organisation (org_level: province, board or school), school year, assessment, eligibility, administration, language and subject. Start here: how many students were registered, how many fully participated (and the rate), and how many met the provincial standard (and the rate). Every school row has the board's and the province's figures beside it, and every board row has the province's. Filter org_level first, because a school, its board and the province are three rows of this table. Then filter administration in Grade 10: overall, fall and spring are three populations, and Overall takes each student's best score, so they are not parts of a total. Student groups are in results_by_group, the levels in levels, the participation statuses in participation. The 2021-2022 figures are those of a COVID year: in-person students only, the Grade 10 previously eligible cohort of a different definition and Grade 9 measured over the whole year at the end of the course. Compare a 2021-2022 figure with a later year only with that in mind. Left out because they have one value in every row of the open data: release, is_provisional, registered_percent, registered_percent_na_reason (release is always suppressed, is_provisional always 0).",
+      "key": "school_year, assessment, eligibility, administration, language, org_level, board_number, school_number, subject",
+      "rows": 3506,
+      "bytes": 42192,
+      "sha256": "981d0a3d392de3c0bafea8fe673dca76857b28f7521d2f9439a664e202f66ff6",
+      "columns": [
+        {
+          "name": "school_year",
+          "type": "VARCHAR",
+          "description": "School year of the file, e.g. 2024-2025."
+        },
+        {
+          "name": "org_level",
+          "type": "VARCHAR",
+          "description": "Whose figures the row holds: province, board or school. Filter it first: a school, its board and the province are three rows."
+        },
+        {
+          "name": "board_number",
+          "type": "VARCHAR",
+          "description": "The board's number as the Ministry of Education writes it, B and five digits (B66176, where EQAO's files write 66176). `none` for the province row, never empty."
+        },
+        {
+          "name": "board_name",
+          "type": "VARCHAR",
+          "description": "Name of the board as written by EQAO that year. `none` on the province row. Not a key: join on board_number."
+        },
+        {
+          "name": "school_number",
+          "type": "VARCHAR",
+          "description": "The school's number as the Ministry of Education writes it, six digits (045253, where EQAO's files drop a leading zero, restored here). `none` for board and province rows, never empty."
+        },
+        {
+          "name": "school_name",
+          "type": "VARCHAR",
+          "description": "Name of the school as written by EQAO that year. `none` on board and province rows. Not a key: join on school_number."
+        },
+        {
+          "name": "assessment",
+          "type": "VARCHAR",
+          "description": "Assessment of the file: G3, G6, G9 or G10 (the Grade 10 OSSLT), TQ (teacher questionnaire) or PQ (principal questionnaire). This is the column that says which grade a result is for."
+        },
+        {
+          "name": "eligibility",
+          "type": "VARCHAR",
+          "description": "Grade 10 only: whether the students were first-time or previously eligible (EQAO's Eligibility). `none` where it does not apply, never empty."
+        },
+        {
+          "name": "administration",
+          "type": "VARCHAR",
+          "description": "Grade 10 only: the fall, spring or overall administration (EQAO's Administration). `none` where it does not apply, never empty. `overall` is the whole-year figure that reports usually show. Fall and spring are not parts of overall. A student who wrote in both counts in both and once in overall (EQAO reports the best result). So fall plus spring can exceed overall, and a school's fall or spring figure can even be a few students above its overall one (observed in the real data, 4 school-years of 5)."
+        },
+        {
+          "name": "language",
+          "type": "VARCHAR",
+          "description": "Language of the file, EQAO's Language column: english or french. Part of the key, so English and French rows of one organisation do not collide."
+        },
+        {
+          "name": "record_status",
+          "type": "VARCHAR",
+          "description": "Whether the record has results: filter results_provided to count the organisations with results (the other rows have none). Record-level message code from EQAO's Suppressed column: results_provided, withheld_for_privacy (every number of the record is withheld, not the same as release suppressed) or did_not_participate."
+        },
+        {
+          "name": "subject",
+          "type": "VARCHAR",
+          "description": "reading, writing or mathematics (Grade 9: mathematics only), or literacy for the Grade 10 OSSLT. The dictionary's column_values lists the subjects of each assessment."
+        },
+        {
+          "name": "registered_count",
+          "type": "INTEGER",
+          "description": "Number of students registered for the assessment of this subject (Grade 3 and 6: registered for the subject, Grade 9: for the assessment, Grade 10: the eligible students). Empty where registered_count_na_reason says why. not_in_source where EQAO publishes no such number."
+        },
+        {
+          "name": "registered_count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why registered_count is empty; none when it has a value."
+        },
+        {
+          "name": "fully_participating_count",
+          "type": "INTEGER",
+          "description": "Number of fully participating students (those with an achievement level, Grade 10: with an outcome), the base of the achievement figures. Empty where fully_participating_count_na_reason says why."
+        },
+        {
+          "name": "fully_participating_count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why fully_participating_count is empty; none when it has a value."
+        },
+        {
+          "name": "fully_participating_percent",
+          "type": "DOUBLE",
+          "description": "The percent EQAO publishes for fully participating students, from 0 to 100: of the registered students. Empty where fully_participating_percent_na_reason says why."
+        },
+        {
+          "name": "fully_participating_percent_na_reason",
+          "type": "VARCHAR",
+          "description": "Why fully_participating_percent is empty; none when it has a value."
+        },
+        {
+          "name": "met_standard_count",
+          "type": "INTEGER",
+          "description": "Number of fully participating students who met the provincial standard (level 3 or 4, Grade 10: successful). Empty where met_standard_count_na_reason says why."
+        },
+        {
+          "name": "met_standard_count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why met_standard_count is empty; none when it has a value."
+        },
+        {
+          "name": "met_standard_percent",
+          "type": "DOUBLE",
+          "description": "The percent who met the standard, from 0 to 100, as EQAO publishes it. Empty where met_standard_percent_na_reason says why."
+        },
+        {
+          "name": "met_standard_percent_na_reason",
+          "type": "VARCHAR",
+          "description": "Why met_standard_percent is empty; none when it has a value."
+        },
+        {
+          "name": "board_met_standard_percent",
+          "type": "DOUBLE",
+          "description": "met_standard_percent of the board the school belongs to, beside the row to compare with. Empty where that figure is empty or does not apply (a board row has no board figure)."
+        },
+        {
+          "name": "board_fully_participating_percent",
+          "type": "DOUBLE",
+          "description": "fully_participating_percent of the board the school belongs to, beside the row to compare with. Empty where that figure is empty or does not apply (a board row has no board figure)."
+        },
+        {
+          "name": "province_met_standard_percent",
+          "type": "DOUBLE",
+          "description": "met_standard_percent of the province, in the row's language, beside the row to compare with. Empty where that figure is empty or does not apply (a board row has no board figure)."
+        },
+        {
+          "name": "province_fully_participating_percent",
+          "type": "DOUBLE",
+          "description": "fully_participating_percent of the province, in the row's language, beside the row to compare with. Empty where that figure is empty or does not apply (a board row has no board figure)."
+        }
+      ]
+    },
+    {
+      "table": "results_by_group",
+      "file": "results_by_group.parquet",
+      "description": "How student groups did: one row per organisation, school year, assessment, eligibility, administration, language, subject and student group (group_type, subgroup), as in results. Every row is a part of a row of results (the same organisation's everyone), and no row equals it. Never add up the rows of different groups, because they overlap (a girl can also be an English language learner). Beside each row are the same group's figure at the board and the province, and the figure for everyone in the organisation (all_students_). Left out because they have one value in every row of the open data: release, is_provisional (release is always suppressed, is_provisional always 0).",
+      "key": "school_year, assessment, eligibility, administration, language, org_level, board_number, school_number, subject, subgroup",
+      "rows": 13003,
+      "bytes": 58036,
+      "sha256": "1e84483c21b82b25bc2cfe1c3efab23eccf0862185d67d725983758b4b5a688a",
+      "columns": [
+        {
+          "name": "school_year",
+          "type": "VARCHAR",
+          "description": "School year of the file, e.g. 2024-2025."
+        },
+        {
+          "name": "org_level",
+          "type": "VARCHAR",
+          "description": "Whose figures the row holds: province, board or school. Filter it first: a school, its board and the province are three rows."
+        },
+        {
+          "name": "board_number",
+          "type": "VARCHAR",
+          "description": "The board's number as the Ministry of Education writes it, B and five digits (B66176, where EQAO's files write 66176). `none` for the province row, never empty."
+        },
+        {
+          "name": "board_name",
+          "type": "VARCHAR",
+          "description": "Name of the board as written by EQAO that year. `none` on the province row. Not a key: join on board_number."
+        },
+        {
+          "name": "school_number",
+          "type": "VARCHAR",
+          "description": "The school's number as the Ministry of Education writes it, six digits (045253, where EQAO's files drop a leading zero, restored here). `none` for board and province rows, never empty."
+        },
+        {
+          "name": "school_name",
+          "type": "VARCHAR",
+          "description": "Name of the school as written by EQAO that year. `none` on board and province rows. Not a key: join on school_number."
+        },
+        {
+          "name": "assessment",
+          "type": "VARCHAR",
+          "description": "Assessment of the file: G3, G6, G9 or G10 (the Grade 10 OSSLT), TQ (teacher questionnaire) or PQ (principal questionnaire). This is the column that says which grade a result is for."
+        },
+        {
+          "name": "eligibility",
+          "type": "VARCHAR",
+          "description": "Grade 10 only: whether the students were first-time or previously eligible (EQAO's Eligibility). `none` where it does not apply, never empty."
+        },
+        {
+          "name": "administration",
+          "type": "VARCHAR",
+          "description": "Grade 10 only: the fall, spring or overall administration (EQAO's Administration). `none` where it does not apply, never empty. `overall` is the whole-year figure that reports usually show. Fall and spring are not parts of overall. A student who wrote in both counts in both and once in overall (EQAO reports the best result). So fall plus spring can exceed overall, and a school's fall or spring figure can even be a few students above its overall one (observed in the real data, 4 school-years of 5)."
+        },
+        {
+          "name": "language",
+          "type": "VARCHAR",
+          "description": "Language of the file, EQAO's Language column: english or french. Part of the key, so English and French rows of one organisation do not collide."
+        },
+        {
+          "name": "record_status",
+          "type": "VARCHAR",
+          "description": "Whether the record has results: filter results_provided to count the organisations with results (the other rows have none). Record-level message code from EQAO's Suppressed column: results_provided, withheld_for_privacy (every number of the record is withheld, not the same as release suppressed) or did_not_participate."
+        },
+        {
+          "name": "subject",
+          "type": "VARCHAR",
+          "description": "reading, writing or mathematics (Grade 9: mathematics only), or literacy for the Grade 10 OSSLT. The dictionary's column_values lists the subjects of each assessment."
+        },
+        {
+          "name": "group_type",
+          "type": "VARCHAR",
+          "description": "What kind of group the row is for: gender, language_learner, special_education_needs, french_immersion, accommodations or course_type (Grade 10). The groups of one type do not overlap. Those of different types do."
+        },
+        {
+          "name": "subgroup",
+          "type": "VARCHAR",
+          "description": "The student group: male, female, english_language_learner (from 2023-2024 in Grades 3 and 6 EQAO includes French language learners), special_education_needs (gifted excluded), french_immersion, accommodated_iep_only, accommodated_iep_and_iprc (Grade 10), academic_course, applied_course, locally_developed_course, esl_eld_course or other_course (Grade 10)."
+        },
+        {
+          "name": "fully_participating_count",
+          "type": "INTEGER",
+          "description": "Number of fully participating students of the group (Grades 3 and 6: the students of the group with an achievement level), the base of the group's figures. Empty where fully_participating_count_na_reason says why."
+        },
+        {
+          "name": "fully_participating_count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why fully_participating_count is empty; none when it has a value."
+        },
+        {
+          "name": "met_standard_count",
+          "type": "INTEGER",
+          "description": "Number of fully participating students of the group who met the provincial standard (level 3 or 4, Grade 10: successful)."
+        },
+        {
+          "name": "met_standard_count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why met_standard_count is empty; none when it has a value."
+        },
+        {
+          "name": "met_standard_percent",
+          "type": "DOUBLE",
+          "description": "The percent of the group who met the standard, from 0 to 100, as EQAO publishes it."
+        },
+        {
+          "name": "met_standard_percent_na_reason",
+          "type": "VARCHAR",
+          "description": "Why met_standard_percent is empty; none when it has a value."
+        },
+        {
+          "name": "all_students_met_standard_percent",
+          "type": "DOUBLE",
+          "description": "met_standard_percent of all students of the same organisation (the row of the table without groups that this row is a part of), beside the row to compare with. Empty where that figure is empty or does not apply (a board row has no board figure)."
+        },
+        {
+          "name": "board_met_standard_percent",
+          "type": "DOUBLE",
+          "description": "met_standard_percent of the board the school belongs to, beside the row to compare with. Empty where that figure is empty or does not apply (a board row has no board figure)."
+        },
+        {
+          "name": "province_met_standard_percent",
+          "type": "DOUBLE",
+          "description": "met_standard_percent of the province, in the row's language, beside the row to compare with. Empty where that figure is empty or does not apply (a board row has no board figure)."
+        }
+      ]
+    },
+    {
+      "table": "school_child_care",
+      "file": "school_child_care.parquet",
+      "description": "One row per school and licensed child-care site in its building (the Ministry's monthly list of licensed child care): a site at the same postal code and street number as the school's address. A building with two schools gives a site two rows; a site in no school's building is not in this table. The site is a licensee's, not the school's own program. A snapshot of one date (as_of_date), in the school year that date falls in.",
+      "key": "school_number, licence_number",
+      "rows": 168,
+      "bytes": 13471,
+      "sha256": "f933aeebbab1f55e903e226b199f91c906a0bdc09dba04227072afa99d4b4032",
+      "columns": [
+        {
+          "name": "as_of_date",
+          "type": "DATE",
+          "description": "The date of the list's snapshot."
+        },
+        {
+          "name": "licence_number",
+          "type": "VARCHAR",
+          "description": "The child-care licence number."
+        },
+        {
+          "name": "board_number",
+          "type": "VARCHAR",
+          "description": "The school's board, B and five digits (B66176)."
+        },
+        {
+          "name": "board_name",
+          "type": "VARCHAR",
+          "description": "The board's name as the Ministry writes it."
+        },
+        {
+          "name": "school_number",
+          "type": "VARCHAR",
+          "description": "The number of the school in whose building the site is, six digits (045253)."
+        },
+        {
+          "name": "school_name",
+          "type": "VARCHAR",
+          "description": "The school's name (as in school_directory)."
+        },
+        {
+          "name": "site_name",
+          "type": "VARCHAR",
+          "description": "The child-care site's name."
+        },
+        {
+          "name": "program_type",
+          "type": "VARCHAR",
+          "description": "The kind of licence."
+        },
+        {
+          "name": "offers_full_day",
+          "type": "INTEGER",
+          "description": "1 if the site offers full-day care (6 hours or more in a day)."
+        },
+        {
+          "name": "offers_half_day",
+          "type": "INTEGER",
+          "description": "1 if the site offers half-day care (less than 6 hours)."
+        },
+        {
+          "name": "offers_extended_hours",
+          "type": "INTEGER",
+          "description": "1 if the site offers extended hours (more than 12 hours)."
+        },
+        {
+          "name": "offers_flexible_hours",
+          "type": "INTEGER",
+          "description": "1 if the site offers flexible hours (shifts, evenings)."
+        },
+        {
+          "name": "offers_before_school",
+          "type": "INTEGER",
+          "description": "1 if the site offers care before school."
+        },
+        {
+          "name": "offers_after_school",
+          "type": "INTEGER",
+          "description": "1 if the site offers care after school."
+        },
+        {
+          "name": "offers_overnight",
+          "type": "INTEGER",
+          "description": "1 if the site offers overnight care."
+        },
+        {
+          "name": "offers_weekend",
+          "type": "INTEGER",
+          "description": "1 if the site offers weekend care."
+        },
+        {
+          "name": "offers_na_reason",
+          "type": "VARCHAR",
+          "description": "not_available where the list gives no program option (the eight offers_ columns are then NA); none otherwise."
+        },
+        {
+          "name": "licence_status",
+          "type": "VARCHAR",
+          "description": "The licence's status."
+        },
+        {
+          "name": "service_language",
+          "type": "VARCHAR",
+          "description": "The languages of service, as the list writes them."
+        },
+        {
+          "name": "street_number",
+          "type": "VARCHAR",
+          "description": "Street number of the site."
+        },
+        {
+          "name": "street_name",
+          "type": "VARCHAR",
+          "description": "Street name of the site."
+        },
+        {
+          "name": "street_type",
+          "type": "VARCHAR",
+          "description": "Street type of the site."
+        },
+        {
+          "name": "city",
+          "type": "VARCHAR",
+          "description": "City of the site."
+        },
+        {
+          "name": "postal_code",
+          "type": "VARCHAR",
+          "description": "Postal code of the site, written A1A 1A1."
+        }
+      ]
+    },
+    {
+      "table": "school_directory",
+      "file": "school_directory.parquet",
+      "description": "One row per school: the dataset's list of schools. The Ministry's attributes (identity, address, contact, location, French as a second language programs) come from its School information and student demographics workbook; region, board language and opening date come from the public school contact list. Every other school a table names (EQAO's results, the enrolment files, the French and SHSM lists) has a row with its name and board only: in_ministry_directory and in_eqao_results say which sources list it. A snapshot, not a series: the workbook describes the 2024-25 school year (extracted on as_of_date); a school's enrolment of each year is in enrolment.",
+      "key": "school_number",
+      "rows": 135,
+      "bytes": 24061,
+      "sha256": "0eab7b5585267fd1dcf1f59c000696760b2014359b88c4890470a7813bbe07a5",
+      "columns": [
+        {
+          "name": "board_number",
+          "type": "VARCHAR",
+          "description": "The board's number as the Ministry writes it, B and five digits (B66176); none where no file names the school's board."
+        },
+        {
+          "name": "board_name",
+          "type": "VARCHAR",
+          "description": "The board's name as the Ministry writes it."
+        },
+        {
+          "name": "board_type",
+          "type": "VARCHAR",
+          "description": "The kind of board (the workbook's Board Type)."
+        },
+        {
+          "name": "region",
+          "type": "VARCHAR",
+          "description": "The Ministry's region of the school (contact list)."
+        },
+        {
+          "name": "board_language",
+          "type": "VARCHAR",
+          "description": "The language of the board (contact list)."
+        },
+        {
+          "name": "school_number",
+          "type": "VARCHAR",
+          "description": "The school's number as the Ministry writes it: six digits (045253), or SC and four digits for a school not yet numbered. EQAO's files drop a leading zero; every table of this dataset has it."
+        },
+        {
+          "name": "in_ministry_directory",
+          "type": "INTEGER",
+          "description": "1 if the Ministry's workbook lists the school (its attributes are then filled)."
+        },
+        {
+          "name": "in_eqao_results",
+          "type": "INTEGER",
+          "description": "1 if EQAO's results name the school in any school year (the schools table)."
+        },
+        {
+          "name": "school_name",
+          "type": "VARCHAR",
+          "description": "The school's name: the Ministry's, with its known misspellings fixed (a type word written twice, a missing parenthesis); EQAO's spelling only for a school no Ministry file names."
+        },
+        {
+          "name": "school_name_as_published",
+          "type": "VARCHAR",
+          "description": "The school's name exactly as the workbook writes it."
+        },
+        {
+          "name": "school_type",
+          "type": "VARCHAR",
+          "description": "The kind of school (the workbook's School Type)."
+        },
+        {
+          "name": "school_special_condition",
+          "type": "VARCHAR",
+          "description": "The Ministry's special condition of the school; not_applicable for most schools."
+        },
+        {
+          "name": "school_level",
+          "type": "VARCHAR",
+          "description": "Elementary or secondary school."
+        },
+        {
+          "name": "school_language",
+          "type": "VARCHAR",
+          "description": "The language of instruction."
+        },
+        {
+          "name": "grade_range",
+          "type": "VARCHAR",
+          "description": "The grades the school teaches, as the Ministry writes them (JK-8, 9-12); SK is senior kindergarten, which the Ministry writes K."
+        },
+        {
+          "name": "offers_fsl_core",
+          "type": "INTEGER",
+          "description": "1 if the school offers core French as a second language, 0 if not; NA when the school is not on the Ministry's 2024-25 list (offers_fsl_na_reason)."
+        },
+        {
+          "name": "offers_fsl_extended",
+          "type": "INTEGER",
+          "description": "As offers_fsl_core, for extended French."
+        },
+        {
+          "name": "offers_fsl_immersion",
+          "type": "INTEGER",
+          "description": "As offers_fsl_core, for French immersion."
+        },
+        {
+          "name": "offers_fsl_na_reason",
+          "type": "VARCHAR",
+          "description": "not_on_list where the school is not on the Ministry's list of schools offering French as a second language (the list is not every school; the three offers_fsl_ columns are then NA); none otherwise."
+        },
+        {
+          "name": "opened_date",
+          "type": "DATE",
+          "description": "The date the school opened (contact list)."
+        },
+        {
+          "name": "street",
+          "type": "VARCHAR",
+          "description": "Street address."
+        },
+        {
+          "name": "building_suite",
+          "type": "VARCHAR",
+          "description": "Building or suite."
+        },
+        {
+          "name": "po_box",
+          "type": "VARCHAR",
+          "description": "Post office box."
+        },
+        {
+          "name": "municipality",
+          "type": "VARCHAR",
+          "description": "Municipality."
+        },
+        {
+          "name": "city",
+          "type": "VARCHAR",
+          "description": "City."
+        },
+        {
+          "name": "postal_code",
+          "type": "VARCHAR",
+          "description": "Postal code, written A1A 1A1."
+        },
+        {
+          "name": "fsa",
+          "type": "VARCHAR",
+          "description": "The forward sortation area: the postal code's first three characters, also a Statistics Canada census geography."
+        },
+        {
+          "name": "da_uid",
+          "type": "VARCHAR",
+          "description": "The 2021 Census dissemination area (DAUID, eight digits) the school's point lies in; NA without coordinates."
+        },
+        {
+          "name": "ct_uid",
+          "type": "VARCHAR",
+          "description": "The census tract of that area (CTUID); NA where the area is in none."
+        },
+        {
+          "name": "csd_uid",
+          "type": "VARCHAR",
+          "description": "The census subdivision (municipality) of that area (CSDUID, seven digits)."
+        },
+        {
+          "name": "cd_uid",
+          "type": "VARCHAR",
+          "description": "The census division (county or region) of that area (CDUID, four digits)."
+        },
+        {
+          "name": "pr_uid",
+          "type": "VARCHAR",
+          "description": "The province's code (PRUID: 35, Ontario)."
+        },
+        {
+          "name": "phone",
+          "type": "VARCHAR",
+          "description": "Phone number."
+        },
+        {
+          "name": "fax",
+          "type": "VARCHAR",
+          "description": "Fax number."
+        },
+        {
+          "name": "school_website",
+          "type": "VARCHAR",
+          "description": "The school's website."
+        },
+        {
+          "name": "board_website",
+          "type": "VARCHAR",
+          "description": "The board's website."
+        },
+        {
+          "name": "latitude",
+          "type": "DOUBLE",
+          "description": "Latitude (WGS 84)."
+        },
+        {
+          "name": "longitude",
+          "type": "DOUBLE",
+          "description": "Longitude (WGS 84)."
+        },
+        {
+          "name": "as_of_date",
+          "type": "DATE",
+          "description": "The date of the snapshot: the Ministry's extract date of the workbook."
+        },
+        {
+          "name": "contact_list_na_reason",
+          "type": "VARCHAR",
+          "description": "not_in_source where the school is not on the contact list (region, board_language and opened_date are then NA); none otherwise."
+        }
+      ]
+    },
+    {
+      "table": "school_summary",
+      "file": "school_summary.parquet",
+      "description": "One row per school and school year of EQAO's results: the school, its enrolment, its demographic shares and its headline results on one row. The schools of a year are those EQAO's results list that year (in_eqao_results) and those of the enrolment file paired with it (in_enrolment): count a board's schools with one of the two, and say which. The Ministry's figures stop earlier than EQAO's, so each row pairs the year with the latest Ministry year at or before it, and names it (enrolment_year, demographics_year). Made from the other tables when read.",
+      "key": "school_year, school_number",
+      "rows": 621,
+      "bytes": 22166,
+      "sha256": "c4b674635900787b680a4afcadbcc841dda18f6019a98d3a21d7ef1cc9465eb1",
+      "columns": [
+        {
+          "name": "school_year",
+          "type": "VARCHAR",
+          "description": "School year of EQAO's results."
+        },
+        {
+          "name": "board_number",
+          "type": "VARCHAR",
+          "description": "The board's number, B and five digits (B66176)."
+        },
+        {
+          "name": "board_name",
+          "type": "VARCHAR",
+          "description": "The board's name (as in school_directory, else EQAO's)."
+        },
+        {
+          "name": "school_number",
+          "type": "VARCHAR",
+          "description": "The school's number, six digits (045253)."
+        },
+        {
+          "name": "school_name",
+          "type": "VARCHAR",
+          "description": "The school's name (as in school_directory, else EQAO's)."
+        },
+        {
+          "name": "school_level",
+          "type": "VARCHAR",
+          "description": "Elementary or secondary (school_directory); NA for a school the Ministry's workbook does not list."
+        },
+        {
+          "name": "in_eqao_results",
+          "type": "INTEGER",
+          "description": "1 if EQAO's results list the school this school year."
+        },
+        {
+          "name": "in_enrolment",
+          "type": "INTEGER",
+          "description": "1 if the enrolment file of enrolment_year lists the school."
+        },
+        {
+          "name": "enrolment_year",
+          "type": "VARCHAR",
+          "description": "The school year of enrolment: the latest year of the enrolment table at or before school_year."
+        },
+        {
+          "name": "enrolment_count",
+          "type": "INTEGER",
+          "description": "Students enrolled in enrolment_year (enrolment.count)."
+        },
+        {
+          "name": "enrolment_count_na_reason",
+          "type": "VARCHAR",
+          "description": "Why enrolment_count is NA: suppressed (fewer than 10), not_in_source (the enrolment file of enrolment_year does not list the school)."
+        },
+        {
+          "name": "demographics_year",
+          "type": "VARCHAR",
+          "description": "The school year of the demographic shares: the latest year of demographics at or before school_year; NA before the first."
+        },
+        {
+          "name": "low_income_percent",
+          "type": "DOUBLE",
+          "description": "Share of school-aged children in lower-income households (demographics, indicator low_income); NA where demographics has none: see its reason there."
+        },
+        {
+          "name": "parents_no_degree_percent",
+          "type": "DOUBLE",
+          "description": "Share of students whose parents have no degree, diploma or certificate (demographics)."
+        },
+        {
+          "name": "special_education_not_gifted_percent",
+          "type": "DOUBLE",
+          "description": "Share of students receiving special education services, gifted left out (demographics)."
+        },
+        {
+          "name": "gifted_percent",
+          "type": "DOUBLE",
+          "description": "Share of students identified as gifted (demographics)."
+        },
+        {
+          "name": "first_language_not_english_percent",
+          "type": "DOUBLE",
+          "description": "Share of students whose first language is not English (demographics)."
+        },
+        {
+          "name": "newcomer_not_english_percent",
+          "type": "DOUBLE",
+          "description": "Share of students new to Canada from a non-English-speaking country (demographics)."
+        },
+        {
+          "name": "first_language_not_french_percent",
+          "type": "DOUBLE",
+          "description": "Share of students whose first language is not French (demographics)."
+        },
+        {
+          "name": "newcomer_not_french_percent",
+          "type": "DOUBLE",
+          "description": "Share of students new to Canada from a non-French-speaking country (demographics)."
+        },
+        {
+          "name": "g3_reading_met_standard_percent",
+          "type": "DOUBLE",
+          "description": "Grade 3 reading: share of students at or above the provincial standard (results); NA where results has no number: see its reason there."
+        },
+        {
+          "name": "g3_writing_met_standard_percent",
+          "type": "DOUBLE",
+          "description": "Grade 3 writing, as g3_reading_met_standard_percent."
+        },
+        {
+          "name": "g3_mathematics_met_standard_percent",
+          "type": "DOUBLE",
+          "description": "Grade 3 mathematics, as g3_reading_met_standard_percent."
+        },
+        {
+          "name": "g6_reading_met_standard_percent",
+          "type": "DOUBLE",
+          "description": "Grade 6 reading, as g3_reading_met_standard_percent."
+        },
+        {
+          "name": "g6_writing_met_standard_percent",
+          "type": "DOUBLE",
+          "description": "Grade 6 writing, as g3_reading_met_standard_percent."
+        },
+        {
+          "name": "g6_mathematics_met_standard_percent",
+          "type": "DOUBLE",
+          "description": "Grade 6 mathematics, as g3_reading_met_standard_percent."
+        },
+        {
+          "name": "g9_mathematics_met_standard_percent",
+          "type": "DOUBLE",
+          "description": "Grade 9 mathematics, as g3_reading_met_standard_percent."
+        },
+        {
+          "name": "g10_literacy_met_standard_percent",
+          "type": "DOUBLE",
+          "description": "The Grade 10 literacy test (OSSLT): share of first-time eligible students who were successful, both administrations together (results)."
+        }
+      ]
+    },
+    {
+      "table": "schools",
+      "file": "schools.parquet",
+      "description": "One row per school and school year that EQAO's published figures name: its number, its name and its board. A lookup for names and for counting schools. A name spelled two ways in one year gives the last in alphabetical order.",
+      "key": "school_year, board_number, school_number",
+      "rows": 542,
+      "bytes": 4187,
+      "sha256": "3e94cf137271a25ed0d17c4974e8d313622ec362b35e1ad31ceddb964f9df0b6",
+      "columns": [
+        {
+          "name": "school_year",
+          "type": "VARCHAR",
+          "description": "School year of the file, e.g. 2024-2025."
+        },
+        {
+          "name": "board_number",
+          "type": "VARCHAR",
+          "description": "The board's number as the Ministry of Education writes it, B and five digits (B66176, where EQAO's files write 66176). `none` for the province row, never empty."
+        },
+        {
+          "name": "board_name",
+          "type": "VARCHAR",
+          "description": "Name of the board as written by EQAO that year. `none` on the province row. Not a key: join on board_number."
+        },
+        {
+          "name": "school_number",
+          "type": "VARCHAR",
+          "description": "The school's number as the Ministry of Education writes it, six digits (045253, where EQAO's files drop a leading zero, restored here)."
+        },
+        {
+          "name": "school_name",
+          "type": "VARCHAR",
+          "description": "Name of the school as written by EQAO that year. `none` on board and province rows. Not a key: join on school_number."
+        }
+      ]
+    },
+    {
+      "table": "shsm_programs",
+      "file": "shsm_programs.parquet",
+      "description": "One row per school and economic sector: a Specialist High Skills Major program the school offers in 2025-26 (the Ministry's program list).",
+      "key": "school_year, school_number, sector",
+      "rows": 83,
+      "bytes": 3602,
+      "sha256": "25b99e202e75f38c369693922f0e9dd9d7a46d1b308040afab4eb2796f15bd40",
+      "columns": [
+        {
+          "name": "school_year",
+          "type": "VARCHAR",
+          "description": "School year of the list."
+        },
+        {
+          "name": "board_number",
+          "type": "VARCHAR",
+          "description": "The board's number, B and five digits (B66176), from school_directory; none where no file names the school's board."
+        },
+        {
+          "name": "board_name",
+          "type": "VARCHAR",
+          "description": "The board's name as the Ministry writes it."
+        },
+        {
+          "name": "school_number",
+          "type": "VARCHAR",
+          "description": "The school's number, six digits (045253)."
+        },
+        {
+          "name": "school_name",
+          "type": "VARCHAR",
+          "description": "The school's name (as in school_directory)."
+        },
+        {
+          "name": "sector",
+          "type": "VARCHAR",
+          "description": "The program's economic sector, as the Ministry names it."
+        },
+        {
+          "name": "years_running",
+          "type": "INTEGER",
+          "description": "How many years the program has run, as of 2025-26."
+        }
+      ]
+    }
+  ]
+}
