@@ -1,0 +1,67 @@
+Package: OnSchools
+Title: Ontario School Data, Tidy and Documented
+Version: 0.1.0
+Authors@R: 
+    person("Jason", "Locklin", , "Jason@Locklin.science", role = c("aut", "cre", "cph"))
+Description: Downloads and queries a tidy, documented dataset of Ontario
+    school data: the results of the provincial assessments of the
+    Education Quality and Accountability Office (EQAO) and the school and
+    board information that the Ontario Ministry of Education publishes as
+    open data. Every table and column has a description, and the tables
+    share one school number and one board number, so they join with each
+    other and with census data. The tables are read lazily with 'DuckDB'.
+License: MIT + file LICENSE
+Config/roxygen2/version: 8.1.1
+Encoding: UTF-8
+Language: en-CA
+Roxygen: list(markdown = TRUE)
+Imports:
+    DBI,
+    duckdb (>= 1.4.0),
+    dplyr (>= 1.1.0),
+    purrr,
+    stringr,
+    tibble,
+    utils,
+    jsonlite,
+    withr,
+    rlang,
+    dbplyr (>= 2.4.0),
+    readr
+Suggests: 
+    digest,
+    knitr,
+    rmarkdown,
+    sf,
+    testthat (>= 3.0.0),
+    yaml
+Config/testthat/edition: 3
+Collate:
+    'OnSchools-package.R'
+    'OnSchools-internal.R'
+    'cache.R'
+    'spec.R'
+    'files.R'
+    'tables.R'
+    'lint.R'
+    'catalog.R'
+    'analysis.R'
+    'accounting.R'
+    'sums.R'
+    'build.R'
+    'release.R'
+    'download.R'
+    'connect.R'
+    'sources.R'
+    'lake.R'
+    'school_names.R'
+    'geography.R'
+    'declarations.R'
+    'summary.R'
+Depends: 
+    R (>= 4.5.0)
+VignetteBuilder: knitr
+URL: https://OnSchools.data.Locklin.science/,
+    https://github.com/JasonLocklin/OnSchools
+BugReports: https://github.com/JasonLocklin/OnSchools/issues
+Config/Needs/website: brand.yml

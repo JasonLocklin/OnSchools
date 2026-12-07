@@ -1,0 +1,9 @@
+.Rproj.user
+.Rhistory
+.RData
+.Rdata
+.httr-oauth
+.DS_Store
+docs
+inst/doc
+_brand/
