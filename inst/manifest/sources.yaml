@@ -1,0 +1,185 @@
+# The source files of the open-data build. Download each by hand (see the package's documentation) into the folder named here,
+# inside the build's folder. check_downloads() compares them with this list; the build starts only when every file is present
+# and its SHA-512 matches.
+sources:
+- folder: data_raw
+  files:
+  - file: Grade-3-2021-2022-Achievement-Results.zip
+    sha512: c9f9f81c2635c83b1ace9f0e888bf29a5c818300bb1c209b710d873582c55a4e931fc24606cc6c987d4a4125ea19c208f2a4eef10e31dce13526528c51cd1875
+  - file: Grade-3-2021-2022-Student-Questionnaire-Results.zip
+    sha512: 466e030b2faca17a24d128ade0da6129b50e4a920298235957066f176c29acfe077daceb2089f5b8395f22384e78246ef6c793991a27b1a355ab7879e6834ab6
+  - file: Grade-3-2022-2023-Achievement-Results.zip
+    sha512: a35ebbd5c1e9aaa3739c3d4af78fbfad767bdce0e9b1c5987f3ea95ed3f5eb6b751778eea4b3810c33b656606a002f3ef71a18e64fe829b5b41cfec6a070a151
+  - file: Grade-3-2022-2023-Student-Questionnaire-Results.zip
+    sha512: b1c58cd86be734dfbcfd525c0c1909b77112af8cb8a33f83e19dd61ea502acd6d61ac5295c0c6771e878f7d8a1b3b8adacc3ddbb9ccf24cc2124e6a16922a711
+  - file: Grade-3-2023-2024-Achievement-Results.zip
+    sha512: 2a5413afb7adbc498b59d271321080dd9a794fd8250d42f84cd7ebf7c9b7a907d92bf6112b30fb3730e156a69e62fd882a4cfc8ba8e4cc961cd76f3cb45bf1cc
+  - file: Grade-3-2023-2024-Student-Questionnaire-Results.zip
+    sha512: 17a901936d2a2fd227e0ce4a26b76d6a8da017aedf82c3e597cdfb2afd98141109f7f420612b4f69eb918df6d08d18dad04ea6f7dbda354b3b93a647abcc41c1
+  - file: Grade-3-2024-2025-Achievement-Results.zip
+    sha512: 7060a6243958326b92dfd7cc23717690bc49f171ff7740a1dd320624a6c4bf7c2af423390feb1fbdeaa52ea932f2760b60f9bf7825ac8fe08324cb274ef84794
+  - file: Grade-3-2024-2025-Student-Questionnaire-Results.zip
+    sha512: 27e70220afef0afc94ae93b719c6e87df8fab9f7dcaeae94d9a398a256dd4bf91283384d68ebddccec49e8b3a38f50ed0960c8513fd640cedab41a2380dc672d
+  - file: Grade-3-2025-2026-Achievement-Results.zip
+    sha512: 1f845382cdb029cd50c5038de9dfc44a4e88d18a7358a5ae2e0408232c607182eecc9b348222cd318303cc7b2701a9a01fe3f6e952ed006f03411cc66a51ec43
+  - file: Grade-3-2025-2026-Student-Questionnaire-Results.zip
+    sha512: 5c47bbc5b3aba5294ceb0fd0d86c3a9961f05830ab75764c9d9af7b340248a10a57e53a47f61376375e95d39801c520126a9e81a9959ee0ae488051d7bfbc176
+  - file: Grade-6-2021-2022-Achievement-Results.zip
+    sha512: 53c9771201f033acf60529a646985d15cdb5266baa9977224cb6de09cee597a5cba377f7179fcea25c9ca2c3357603ab08c6eab374e6a6925be86d1c20f69d21
+  - file: Grade-6-2021-2022-Student-Questionnaire-Results.zip
+    sha512: 0a4e9d9008de368314af6f9ccf439a746dcee741a41d962757ab319c902bf3ed34ef14f910e4b2e0dd9820b5a40c91f849766f7c9f9f93339f637605c0bb62cb
+  - file: Grade-6-2022-2023-Achievement-Results.zip
+    sha512: 05c910c0423571f6cffddd1c3daaa675eea726cb8a075294d15983449926b7aa6d857e43214b26e600486df83a4d124e3d0703f0b2284ef5278a7fc70df66467
+  - file: Grade-6-2022-2023-Student-Questionnaire-Results.zip
+    sha512: 8b0fb89c8e617edb3d70494fa8d79aaad9af4434d101db92bbac1454a440f245bd6ea8a2aca9a8ef5e6c11731622e39f314717699bb6b8743c2b0d7d09340c1c
+  - file: Grade-6-2023-2024-Achievement-Results.zip
+    sha512: 63040b5bab253bac0692b8767f598ed0793d597ec3c4d1bb54f09b08bbd2d414dbd010d0ff51f54d763ad1c8e185d1502266c9a5022da6f2e8ed8a5dfc32dfc2
+  - file: Grade-6-2023-2024-Student-Questionnaire-Results.zip
+    sha512: 692bff631c982e978a6911b8a66a699183ac76c6806d22c84ad61be9c633bed4bafe571241e72530f94bc4afcb3e4acd483df24eb2c4bf85376e917a96cdfd69
+  - file: Grade-6-2024-2025-Achievement-Results.zip
+    sha512: e94eaa20a4a0a0bdbe5ac275e5b882bfe209087e71a09031f16a9824e9a369f2f54d0ba391e0493e84922c8122c83f1e398bfca431417a633b521878e7d5dbf9
+  - file: Grade-6-2024-2025-Student-Questionnaire-Results.zip
+    sha512: 3a9e0fcacc4a1f69f3166ec732180df10a70956c25b27100734cf32d06474552b407c33550e8210a09c4e1cd381673d31b2effe7d88f442d2d6a25b2c28289e8
+  - file: Grade-6-2025-2026-Achievement-Results.zip
+    sha512: 074d165f4640eb8dc80affcd89ecb532201c20ea4c7291286135843c3b7df5cc5b09fbc47f86ee88fa7cd29923b2957373adf72084d587c88f83e8010f3df56e
+  - file: Grade-6-2025-2026-Student-Questionnaire-Results.zip
+    sha512: ca8a99e968bdea9e2128396f70695218229cdc033436c4f0511f15ce245ac1d94c64b51ee9b9f483343350ff8ffa60ad22181167c76eb3e3627af2c377acb72a
+  - file: Grade-9-2021-2022-Achievement-Results.zip
+    sha512: e46d0381d086362b3a2957c50ffdc79f29ff972b8d223002a8815c1dd4f1230589065bbc20713739361ae002bd3ad5160dd6d6843cd1e159512c961624075800
+  - file: Grade-9-2021-2022-Student-Questionnaire-Results.zip
+    sha512: 44813c79cf7da2436b6de7bafc297938f18291c821ca2c85a5ef91712a2e34190524448b8120f79fa0eb4115ed70febddf4bfa9064d7a20dbcba8b101dcaa093
+  - file: Grade-9-2022-2023-Achievement-Results.zip
+    sha512: 1f221cf594c2de3f7acc7b85716cc9fecbc3673816b22cdb14411fae7686df351bac3f635f2fdc2d4230c8356c5bca9d27398be3bb75cb41e82a33d8e0587ff9
+  - file: Grade-9-2022-2023-Student-Questionnaire-Results.zip
+    sha512: 871bbf3646c827c434251a8f61b5b75e1b283e492dadfeef763d2308828a0cfd5f27f9a466d6a6e0dee9ed0e3a11ff0d67167b874b0d47a45ceb1e5e0fe49b3b
+  - file: Grade-9-2023-2024-Achievement-Results.zip
+    sha512: 90980851be89ce844198cb2348a7d473017f0127794dc74bcf57701ef2683deda80b785faea84d6d8e830bb3204a70a88ef36e1a506f5d2392d7d52e8245fa90
+  - file: Grade-9-2023-2024-Student-Questionnaire-Results.zip
+    sha512: 5dbac7dabae885e2777f5fb72323fffbb57c381c35b1ae2f4f8ab62340aa0c9f7ee8470f109c07cc8750b244a2925d52f9899cd75ce4e0f650e3acde904f7da0
+  - file: Grade-9-2024-2025-Achievement-Results.zip
+    sha512: 41acf24f9902eb0a41c2a21b879aeb98b26929b7c3424eef4dbcdbe40f8d76972833251bb36c1a0b77e49f4bd621aaa0428713b753130c110426b818031777ba
+  - file: Grade-9-2024-2025-Student-Questionnaire-Results.zip
+    sha512: 247387aa2d684d86e8c119234783abb262dac19985f0e7b9913c2095dbcba322530b7102c1462f4e05cea2268c046c03b55f2bc545b638691c5f99e31974b830
+  - file: Grade-9-2025-2026-Achievement-Results.zip
+    sha512: 87169642e7c481ff550e4904b1efa8042079f1f5debb6f602efc2ebe56b2852615dd2e38e6fc8424b7c289aafa43359624c25b98bf6553ac2c40c000c62aca38
+  - file: Grade-9-2025-2026-Student-Questionnaire-Results.zip
+    sha512: f533eea682be05b1c5b20f1d7b213009bcd143eaeab8673476c4c2377781e5ec484bf22aab259dda28437d0ea758d110ac956fa7726b1322eca76369a24b724f
+  - file: OSSLT-2021-2022-Achievement-Results.zip
+    sha512: 16917915ebd825533b0e4a78b3a14552b4ff9b947939c3ceae4bc6eec6f5d2ac6f587b61566e7c161fa68b489c39088537a43e1bf37d39e97b494147b33fa218
+  - file: OSSLT-2021-2022-Student-Questionnaire-Results.zip
+    sha512: 6e75fd016642a4affa06fe95d2f93e5d5b83f3039c6f109bf6b7df84594f112b1d60753d6461875e294d6404b36ebaef1c668a90f7c8ae8ad8cfb9ef867cb9dd
+  - file: OSSLT-2022-2023-Achievement-Results.zip
+    sha512: da798e37dba8f58680b9597a9d4a2095b2ad74d5de0c439bd79e506e120b4906c1a855703f02f05bc6d9dbd16c9bcd6ed95d35f3cd6a02c4e477bbd149bc4672
+  - file: OSSLT-2022-2023-Student-Questionnaire-Results.zip
+    sha512: baf160b955c3b54804471800dd0a30d8630673f346b89ca67ad020cd7d59bf80ca91b9ba51ecf966af0b26109d27dada08a70a45c059868d1eb80467fd679d81
+  - file: OSSLT-2023-2024-Achievement-Results.zip
+    sha512: 03dd3ba54d1434fb21d909dfea54f7e17d0fea590e4f92c1f95965dc1e980ea5545e7abb6c1405f3a60970f9d98efbaccd3b7ed582d4f7dddd400fac3ed618a7
+  - file: OSSLT-2023-2024-Student-Questionnaire-Results.zip
+    sha512: 826e843f79bf754c85390078955ce0b7e5ee68fc3cffc825903db295758c8a29fa8ec83b6d1a7f1da2855150ffff8fad1b662e41260082bf8251407e9a58e3b6
+  - file: OSSLT-2024-2025-Achievement-Results.zip
+    sha512: 73ae9ec3d9b31a5dd4b3e605469bdb214aaf3bd6bc235e190db9794ad9bd80572af63eaabcb8972560d892a05570c3ed532b124a651b34483f4b7294c0bd1741
+  - file: OSSLT-2024-2025-Student-Questionnaire-Results.zip
+    sha512: bb3f4fd48d77da0422435817c6298ac7d2a5657d8dd7dcdec1e91deb37317cf8f037f7c543bc16689aec66da13bad78833e012ff0a0ff1fd12ff12e3bd964eda
+  - file: OSSLT-2025-2026-Achievement-Results.zip
+    sha512: 7abf1eb287e77f1bc5bf46c0665ac34b3d4a87be9bdcfd7ced7fc4893bc7ffd8360821c7438ea5477c7607882d832bd5a92f8164a76aa48a940f5144e2dcb38c
+  - file: OSSLT-2025-2026-Student-Questionnaire-Results.zip
+    sha512: 55174fa70396530b0cc2d4ab242a02fe96deda65d2178519bae9093a7a1e7e661847587d2b679b9f78e6af8972d43dcb842a9032e3e799c98eb0cf862fd6b414
+- folder: definitions
+  files:
+  - file: G10_2022_Aggregate_Field_Definitions.xlsx
+    sha512: e7c32e8cca7fb9f650fe88d13ab96ee73fa78baf70d64a61e8807cd04b7a93bf885590f57838106d80b5f0f283970887913c1dac83ab7d53ace4a792b85aad83
+  - file: G10_2023_Aggregate_Field_Definitions.xlsx
+    sha512: cd56b7ab80dbcdf5693ecd1d1472f4aa00d1b42bb2f70bcca7631c4f005c7bb794a4f2b76ccb041ecfc8dd9b3c6c9750be5d5a9331b27346d6af59015bb55021
+  - file: G10_2024_Aggregate_Field_Definitions.xlsx
+    sha512: c6fa1e7eb606dd54440a277d762824e96f1271efe7e2ea7f91f8574901bb39a1132b15455168470055855e3608cb699a4de0df30cc23e3896ca6ce832dcafd7c
+  - file: G10_2025_Aggregate_Field_Definitions.xlsx
+    sha512: d835ef4a8f4cc3f8990fbd03e49d00ee3e1eebd3bda319277d086adff75cb51359e3dc953142e59d6353a1ceec0997fa674628debafb035afbdcfb758e581595
+  - file: G10_2026_Aggregate_Field_Definitions.xlsx
+    sha512: ba73349cdb25f2673021ff4bb97d33a79c246df3de666934141989fcc1a103693e8d80376b971fb5d4bc3e10623c0c60bd08a2f8f61df14bd630310d91ca4759
+  - file: G36_2022_Aggregate_Field_Definitions.xlsx
+    sha512: 73a833193d334ed6c4408c349d048f6da4e57132ba1f92e11aea108abcd1b1a3ba9405e0783ecb3974ea275a961f154277d280b15d2127e6dc83938aaf5bdabd
+  - file: G36_2023_Aggregate_Field_Definitions.xlsx
+    sha512: 637bd28b3db92a7275a1d69f6014f39d778787c0887d8804a7e13086f82d3741f0be6c9d2b3a570f9000541ef52d4d3185ceabd3cc34650b8cbde33777cba81c
+  - file: G36_2024_Aggregate_Field_Definitions.xlsx
+    sha512: 63e317481d237f84fe3124ec396dfa671b26b0f14998de4aa30ec17df34f730f58f6f475bbdb739e1d20f3a04b5e18611fc38c7b6c634989bee812f0881e60e2
+  - file: G36_2025_Aggregate_Field_Definitions.xlsx
+    sha512: 24eb3739c19d0859980384d1b0bc86afbb778c7347642bfad7784aec87b95182acba566c10bcf0a0a276b29f3ea20140903d17fe117dba3db664344b7383767a
+  - file: G36_2026_Aggregate_Field_Definitions.xlsx
+    sha512: cc62d43814ab5e2a37df1137804e232185251d24132030f2ef034f013138c6b680b07def36366a4bd8a8979735cef2e643de4db1387b8d0ef64bb2d0057e0ca0
+  - file: G9_2022_Aggregate_Field_Definitions.xlsx
+    sha512: 54a993027e6fa4223521484ad9f4a2acac66cc4810dcee06fefccfb2c0f760379812bdceff137eaadceea2b0ddec86d62745e3dd75cc5d90224d0f2876d4c0cf
+  - file: G9_2023_Aggregate_Field_Definitions.xlsx
+    sha512: e5397ac377f7811bc29df4a5c1850f1e1a744bd35ccafaae8d8a8212ecd7250ba2c6a6d522e97d14f6e4466e89021c965209dae66813e69f35444c13f1270a52
+  - file: G9_2024_Aggregate_Field_Definitions.xlsx
+    sha512: e8f3eef9901b14b9220e59675451f36a40d45f54b6605109a8403a2c61135ac3f9b074d31dcc29af9766ec2b2f635a4db6f82717adbeebb866424575d23a60f3
+  - file: G9_2025_Aggregate_Field_Definitions.xlsx
+    sha512: 137d35c46b79a5b6da8865548ea16a06cb38dc56b00ab04d6bf76f6838173df1e80e3f0c8801c19df03823f3e974c3c7acfb4579dc0b7b11b64da25e2f7c1db7
+  - file: G9_2026_Aggregate_Field_Definitions.xlsx
+    sha512: f0d2f2492979d7ad287390ce8411e060ca7c68b0a07d5a61ef5616afb9dea7305bc5284f5e1b0991e8429735e42f46dd15eb109a81b23c410855c8deba5b5ec1
+- folder: catalogue
+  files:
+  - file: child_care_facilities_open_data_oct_2026.xlsx
+    sha512: 37a617ed6256676e5731a304cca9d756ee78b6c4761ad1f057391741e55cab64531f5a99372d537ab5ceb69f7d52ce4318185ea6fd26570ab9f13d64e8d90c06
+  - file: en_public_schools_enrolment_2020-21.txt
+    sha512: ab43e95dbad998d064df33f6aea80a9f0aaf61a24b01b586664f8d594a27906ab0fb9b65833855a2b06d4b043224dbfd29651cf99489e0c6897686091bb7ac7f
+  - file: enrl_by_schen.txt
+    sha512: 1e7a820a5e351f5fb4f66ef77191fd2349fbfef104ff1fe73d93b847614141c371f665c0e493d9e624cc90e14304b3d04c906b4d1fee4eb878e68ff80cc6ae1e
+  - file: enrl_byschen_0.txt
+    sha512: 7d684cfe00bdc4c5e279babfd19a79a0c4c815d5423921333eb0ce68dfd100e1a9faa89df14b892a46e2aa9cadf68e5814b073782538c88cc4c2648a21587460
+  - file: enrl_byschen.txt
+    sha512: 36d225b44a28ba95db9dcde05f35efd11878ef7df1ab168e71a0ec522cb5aea6681bbe98991981622ecfda114b42c6bfc6c96e3dc5e3a45df3cd52bbc5a8a6a3
+  - file: enrol_by_sch_1819_en.txt
+    sha512: 7060bf47c767c81cf1ced64ed61c806a3a3ee2a02b80ebda039f7554ca5ed4bac5d66c18eb7bce1b4b584846bf0b77681c59ed01cdb5725b2fbdc309af9415fc
+  - file: enrol_by_schl_1718_en.txt
+    sha512: 7c907834b68e5b38530cedbdb02058f5fa4c5c5766858b1a50cd4aa8c609de6d0eccdcb4d03c59884bc81823a6f2b1b25e0b3f147a59ef86c9bedd01ce511ff5
+  - file: enrolment_by_grade_2024-2025_en.txt
+    sha512: c8d728fdbcc4cd5256323182c2f9977bcdd5ef484690b4a3131e49dd704c896920215acd1e6e09e2cb2665715f4960908e0e04252e00cf5240d616abe04942ee
+  - file: enrolment_by_school_2011-2012_en_2.txt
+    sha512: cdf55171cf1063948edf1c574f88981e6af194a0cbf5684d12faa61d29f25b3a3e2a76e1092dd125f6ad0e9d9543603bf650d04e52289844e3dedb3a21f468e8
+  - file: enrolment_by_school_2012-2013_en.txt
+    sha512: 09950984dfafbd011f8a51aecb5458fd9ae611d601bb94c8a168b9e200620df3737a6a34e0bcd19b595976229b408dfb71d783d1b7117ec8c0f97d0d68358767
+  - file: enrolment_by_school_2013-14_en.txt
+    sha512: 65ee860f710e6fd49e530caf896bcf8992379e761e6d538c4c6b67d9089b7606494e92ce69ebbe7028e01c2a90fd83db04769df23a1efbdef0b5494139cf8a97
+  - file: enrolment_by_school_2122_en_supp.txt
+    sha512: 4c32c930b74b236ab2de9d6390567431d98fecab4fc07b040d44f7ce26617e624891f334d1583cf7f5f58ed127a282012dd3340a78b5fe111fcfa956da1b47ce
+  - file: enrolment_by_school_2223_final_en_supp.xlsx
+    sha512: 4d91bb82c680147938714996486bb5f4a085868ed4910292a2cbc7d8d08bc6dd67814f6f88c0ddf81ab2c5b5bf37fb11e2328664d94ab42affe6c9fda968a912
+  - file: enrolment_by_school_2425_en.txt
+    sha512: 0e313728c10fb4f7035f450cbd965931b73f202b81846fb8fca7796e49c0e181d60954fa6e19f0a519c4f58b920b0ee402763fbc03a6241ca9534e28d891484e
+  - file: enrolment_supp_en_2019-2020.txt
+    sha512: ee49deefe5ac1dca20e9fcab5a3a4b678aa9f0a16179880faca067f3c7ebb5d305b1210c44eac9543064fa4d258052fee3cf1c7bc8e94a9d19c3044b3a813b5d
+  - file: enrolment_supp_en_2023-2024.txt
+    sha512: b49460396bffa666485118e960dfde15158afe074f48383afa15392b8f020b7f6a07a1d10fa96cd679f53fffa178e62332c426d520ceb352017c49962bb56123
+  - file: new_sif_data_2024_25_final_en_oct_2026.xlsx
+    sha512: 6af36680acc983ac2b6f0fafcbc5f1428d5461d586d3d827f42e03b00eb46f8dad5ba66a62f9512e235288316e59dd2072f4d7a7032ee45cca8d49903f145b1e
+  - file: new_sif_data_table_2023_24prelim_en_january2026.xlsx
+    sha512: 0f9f56485d53c71a1f45927ead04592a1b2b70cd8fbe1005fbd457f078aa81cad48072d14baa54e26fd8dcc512715c1d399be0f4fda7e459bedf34b38ceb2348
+  - file: public_school_contact_list_november2026_en.txt
+    sha512: 10b65a8a4f87f6b9fda491fe26a90fe47ce2f371627ca1038a08b787b286afc53c56f015f6ea7c70a58d61f8559ade7cc64cf1b8b7254144c7ec693cdde11965
+  - file: schools_offering_fsl_2425_en.txt
+    sha512: 34ae23f66a1312aa866109004046a3c63626856596831d8c56e17c4b31a515169f548e424b8fa86b0c0182acd3494ea2ecb1882e673a0d1a18335aaa385aae4c
+  - file: shsm_2025-26_program_list_en.csv
+    sha512: bab18f2ad62f8a28ddba8b0444390ad86c2e43fbcb7d97aefd412c7a6f404bdc0fe5ddabb0aeea7007ad4a59742932d8665c51c46385e8050abf962c8eb3268a
+  - file: sif_data_table_2017_2018_en.xlsx
+    sha512: fa8d21a19f4641ca959eb425b75f4c6be87f1936d0bf791290083828722c647576eca1df29fab9f7dbb3dca80ecb056bcdca69dc76a180eddc5856d4c571c3ce
+  - file: sif_data_table_2018_2019_en.xlsx
+    sha512: fefaa953fb4259f7afdb118b9f7a92a36ba82ff41db385d828ceb8482f4247014d34de02a308246fdf67425d8a069c0ff74e1c8b197ad6b0119678be250fe031
+  - file: sif_data_table_2019_2020_en.xlsx
+    sha512: dee5fb79ae6272dcfa70c7c355a498c4f9fe3dfdef496a911f91936a9b3db42782e20a6b311f516cb0883a11e19db2a522e89646b2da1882a45c8d9b0709aad5
+  - file: sif_data_table_2020_2021_en.xlsx
+    sha512: c139ef6a9fd8074f110550bd6741d700b96d10aa06e101a9cb31ac06c4f66fab9086f4a76a263c3727f00e3afbf32b48d2213e2c737886af0b76df48a600f3f8
+  - file: sif_data_table_2021_2022_en.xlsx
+    sha512: 61b79e9b599cd5753f15c10c15b048303bfa0250d9c9cbee25dbc535ceeeaa516043b06475159633e131e7d7ab7ae6803f559d317190bd6a26cc4a557d08562f
+  - file: sif_data_table_2022_2023_en.xlsx
+    sha512: c2ecae2782d013eef50e47ec1ee2d602743b14514044b2f8cbaa3ca07807247250375556a977c2e418e5f05e05427c166c3c2dcc0d8b8a6e53656934911ed4c4
+  - file: special_education_enrolment_by_exceptionality_2024-2025_en.txt
+    sha512: f4aeb18430f0f60d334d2c3a335b0068d2ec2518bf0233f601182759893dde018f64ffd5d86a3ecb9dcc62cbd79777b64260153d34f5eff3f64886e5709591c1
+  - file: updated_sbpr_data_table_en_nov2026.xlsx
+    sha512: 96c9cdcfa4183835a9c0cd33817165e7f7300530e4618248b757d4a00938dd4fce34bb757c5f69a117e2b8806cf97df4e5e90fe22af53f89db0b92fa74be6634
+- folder: census2021
+  files:
+  - file: boundaries/lda_000a21a_e.zip
+    sha512: 7dad334b5d76b2d3636574794a5b9a0eef6e2b027e5407e2a4e9c9982cb0bb95b300345f53f72a1a31d975b6a618240cb49e561a9699623aa5ae533cfbaf0751
+  - file: geo_attributes/geo_attributes_2021.parquet
+    sha512: 2f2c5b5f0b25f47d49b18c61034fd6af80c4f05bfa070bdb0c4cd0793e584f22db9ab268390f16f9d46c1eb6dbc04c09db6c91521681079c741eb0a6c7e78591
+
