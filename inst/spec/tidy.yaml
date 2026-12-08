@@ -1,0 +1,289 @@
+# EQAO ETL: the definitions of the tidy dataset. They do not change from one school year to the next, so they are written once, here.
+# Every school year's spec (spec/<school_year>.yaml) is read together with this file. A key given here is not given in a year's spec.
+# The text describes our tables, columns and vocabularies (what an analyst gets), not EQAO's source files. EQAO's own wording of each
+# source column is in the spec of its school year.
+
+stats:                               # the families' default is default_stats. SS families name their own
+  cnt: count
+  pct: percent
+  Avg: avg_pct_correct
+  Med: median_pct_correct
+  Min: min_pct_correct
+  Max: max_pct_correct
+  Middle50: middle50_pct_correct     # EQAO's "middle 50%" (interquartile) statistic, as named in the SS definitions
+
+default_stats: [cnt, pct]
+
+subgroups: {A1: accommodated_iep_only, A2: accommodated_iep_and_iprc, P1: academic_course, P2: applied_course, P3: locally_developed_course, P4: esl_eld_course, P5: other_course, G1: male, G2: female, E1: english_language_learner, S1: special_education_needs, F1: french_immersion, F: female, M: male}   # F, M: SQ respondent columns
+
+rollup_categories: [L34, B34, Part]   # categories that are the total of their siblings (level 3 or 4, below level 3, with an achievement level): adding up one indicator's categories must leave them out
+
+result_tokens: {'N/R': not_reported, 'S. R.': not_reported, 'N/D': no_data, 'A/D': no_data, '<1%': below_one_percent, '<1 %': below_one_percent, 'N/A': not_applicable, 'n/a': not_applicable, 'S. O.': not_applicable, '-': not_applicable}   # what EQAO writes in a value column in place of a number (English and French), and the reason stage 2 keeps. Any other text that is not a number is an error
+
+no_value_labels: [missing_unknown, missing, no_data, no_information, no_information_or_not_fully_participating, not_applicable, not_administered, response_missing, blank_or_ambiguous]   # in every label set
+
+dictionary:
+  source_files:
+    description: 'One row per file the run read. The source_file column of every other table names a row here, so a file with no output rows is still visible.'
+    columns:
+      school_year: 'School year of the file.'
+      assessment: 'Assessment the file belongs to (G9, G36, ...).'
+      product: 'What the file holds (achievement, isd, ...).'
+      release: 'unsuppressed (the restricted dataset: EQAO''s files with every number) or suppressed (the public dataset: EQAO''s files with small counts withheld).'
+      file_name: 'File name as EQAO supplied it.'
+      is_provisional: '1 for an embargoed file read because no final release exists, else 0.'
+      row_count: 'Data rows in the file.'
+      column_count: 'Columns in the file.'
+      instances: 'How many copies of this file name were found in the ZIP files. Identical copies count once.'
+      sha256: 'SHA-256 of the file bytes, to tell two files of one name apart.'
+      encoding: 'Text encoding the file was decoded from.'
+  source_dictionary:
+    description: 'Look up a raw EQAO column: one row per source column the spec maps. For each school year and file rule it gives the tidy table, indicator and coordinates it becomes and EQAO''s own wording of it. Holds no data. Compare years with a self-join on assessment, product, eligibility and source_column. file_id can change between years.'
+    columns:
+      school_year: 'School year of the spec and of the file rule.'
+      file_id: 'The spec''s id of the file rule the column belongs to (g3_main_1, g10_pe_sq_2, ...). Ids can differ between years. Compare years by assessment, product and eligibility.'
+      source_column: 'The column name in EQAO''s file, spelled as in the spec.'
+      assessment: 'Assessment of the file: G3, G6, G9, G10, G36 (Grade 3 and 6 together), TQPQ.'
+      product: 'What the file holds (achievement, student_questionnaire, strands_skills, isd, cohort, ...).'
+      eligibility: 'first_time_eligible or previously_eligible for the Grade 10 files that are split that way. None otherwise.'
+      role: 'id: identifies the row or its organization. value: a number or answer the column publishes (published_cells and the student tables). student: a student field. dropped: read and deliberately not kept (a release marker).'
+      tidy_table: 'The tidy table the column''s values go to: published_cells (a published figure, from which the analysis tables are made), students (students or student_cohort_records, by product), student_results (student_results, student_prior_grade_results or student_cohort_results), student_answers.'
+      indicator: 'What the column becomes: the indicator in published_cells, the column in a student table, or the name of the id column. None for a dropped column.'
+      label_set: 'Name of the label set that turns the column''s codes into readable values (rows of label_codes). None where the column has no codes.'
+      subject: 'Subject of the column as in the tidy tables (reading, writing, mathematics, ...). None where the column has none.'
+      subgroup: 'Student group of the column (male, female, english_language_learner, ...). All where it describes everyone. None outside published_cells.'
+      category: 'Category (level, answer or group) the column counts, as the readable label. None where the column has no category.'
+      from_category: 'Earlier category of a transition column (the level in the earlier grade). None otherwise.'
+      reporting_window: 'current, last_year or two_years_ago: EQAO files repeat earlier years'' figures beside the current ones. None outside published_cells.'
+      stat: 'The value column of published_cells the number goes to (count, percent, avg_pct_correct, ...). None outside published_cells.'
+      eqao_text: 'EQAO''s own wording of the column from its data-file documentation for that school year. Empty where EQAO documents none. Several wordings of one name are joined by '' || ''.'
+  label_codes:
+    description: 'Every code of every label set and the readable label it becomes. source_dictionary.label_set names the set a column uses. The data tables hold the labels. Compare years with a self-join on label_set and code.'
+    columns:
+      school_year: 'School year of the spec that defines the set.'
+      label_set: 'Name of the label set.'
+      code: 'The code as written in EQAO''s files.'
+      label: 'The readable label the code becomes in the tidy tables.'
+  published_cells:
+    description: 'Every figure EQAO publishes, one row per figure, with the columns that say where it was read from (data_year, reporting_window, source_file, also_in and source_columns). The rows with reporting_window last_year or two_years_ago repeat the figures of the two earlier years that EQAO prints beside the current ones. Adding or comparing across years with them counts a year more than once. Filter reporting_window to current, or use results and the other analysis tables, which are made from the current rows.'
+    columns: &results_columns
+      school_year: 'School year of the file, e.g. 2024-2025.'
+      data_year: 'The school year the cell describes. Equals school_year except for the prior-year columns (reporting_window last_year, two_years_ago), where it is one or two years earlier, so filtering on data_year lines a figure up with the same year''s own file.'
+      assessment: 'Assessment of the file: G3, G6, G9 or G10 (the Grade 10 OSSLT), TQ (teacher questionnaire) or PQ (principal questionnaire). This is the column that says which grade a result is for.'
+      product: 'Kind of file the row comes from: achievement, student_questionnaire, strands_skills, cohort, questionnaire. EQAO repeats a few participation counts of Grades 3 and 6 in both the achievement and the questionnaire files, so they appear under both products with equal values. Keep product in a filter or group-by, or they count twice.'
+      release: 'unsuppressed (the restricted dataset: EQAO''s files with every number) or suppressed (the public dataset: EQAO''s files with small counts withheld). Never compare the two in one figure.'
+      org_level: 'Whose figures the row holds: province, board or school. Filter it first: a school, its board and the province are three rows.'
+      org_id: 'EQAO''s OrgID of the organisation in the keys'' forms: the school''s number of a school (as school_number), the board''s number of a board (as board_number), 0 for the province (observed in the Grade 3, 6 and 9 files). The Grade 10 files have no OrgID, and it is filled the same way, so one organisation has one org_id in every assessment. Never empty.'
+      board_number: 'The board''s number as the Ministry of Education writes it, B and five digits (B66176, where EQAO''s files write 66176). `none` for the province row, never empty.'
+      board_name: 'Name of the board as written by EQAO that year. `none` on the province row. Not a key: join on board_number.'
+      school_number: 'The school''s number as the Ministry of Education writes it, six digits (045253, where EQAO''s files drop a leading zero, restored here). `none` for board and province rows, never empty.'
+      school_name: 'Name of the school as written by EQAO that year. `none` on board and province rows. Not a key: join on school_number.'
+      funding_type: 'EQAO''s FundingType of the organisation: public, private (inspected or non-inspected), provincial_school, other, or public_and_provincial_school (the province''s row, code `1 & 3`).'
+      language: 'Language of the file, EQAO''s Language column: english or french. Part of the key, so English and French rows of one organisation do not collide.'
+      record_status: 'Whether the record has results: filter results_provided to count the organisations with results (the other rows have none). Record-level message code from EQAO''s Suppressed column: results_provided, withheld_for_privacy (every number of the record is withheld, not the same as release suppressed) or did_not_participate.'
+      school_level: 'School level of the questionnaire respondents (TQ and PQ): elementary or secondary (EQAO''s SchoolLevel, undocumented by EQAO, the values are as the real files spell them). `none` where it does not apply, never empty.'
+      grade: 'Grade of the population where the file carries one (Grade 3 and 6 main files, TQ and PQ). `none` where it does not apply, never empty. For the grade of an achievement result use assessment.'
+      eligibility: 'Grade 10 only: whether the students were first-time or previously eligible (EQAO''s Eligibility). `none` where it does not apply, never empty.'
+      administration: 'Grade 10 only: the fall, spring or overall administration (EQAO''s Administration). `none` where it does not apply, never empty. `overall` is the whole-year figure that reports usually show. Fall and spring are not parts of overall. A student who wrote in both counts in both and once in overall (EQAO reports the best result). So fall plus spring can exceed overall, and a school''s fall or spring figure can even be a few students above its overall one (observed in the real data, 4 school-years of 5).'
+      subject: 'reading, writing or mathematics where the indicator is split by subject. `none` where it does not apply, never empty. Grade 3 and 6 participation counts have a subject. Grade 9 carries mathematics on overall_achievement only (its students, fully_participating and no_data have `none`), and Grade 10 has `none` throughout, so filter on assessment, not on subject, to separate the grades.'
+      reporting_window: 'current, or last_year / two_years_ago for the prior-year columns. A last_year row repeats the earlier year''s current figure. Do not add windows together.'
+      indicator: 'What is counted or measured. One spelling per concept across years. overall_achievement: students by achievement level (the subject is in the subject column, the level in category). students: students registered for the assessment (EQAO''s wording of who is included, such as exempt students, changes between years). exempted (Grades 3 and 6) and exempt (Grade 10): exempt students. absent, no_data, deferred: students with that status. fully_participating: Grades 3, 6 and 9, fully participating students with an achievement level. Grade 10, eligible students fully participating with an outcome (successful or not yet successful). eligible (Grade 10): eligible students, the Grade 10 counterpart of students. successful and not_yet_successful (Grade 10): the OSSLT outcome. english_language_learner: fully participating English language learners. special_education_needs: students with special education needs (gifted excluded). program_course: students by course type (the type is in category). french_immersion_math, french_immersion_read_write: fully participating students enrolled in the French Immersion options. first_language: students by first-language group. *_special_provision and special_education_needs_accommodated: the part of that group receiving special provisions or accommodations. alf_support, pana_support (to 2024-2025): EQAO gives no text for these columns. They are named after the column. Cohort files: cohort_students (registered), cohort_fully_participating (with achievement levels) and cohort_matched_fully_participating (matched with a fully participating record of the earlier grade). g6_achievement and g9_achievement give the level distribution of the cohort, g3_matched_achievement and g6_matched_achievement the level in the grade the students were matched from, g3_to_g6_transition and g6_to_g9_transition the students by level in the earlier grade and level in the later grade (category). cohort_eligible: first-time eligible students. g6_level_g10_successful and g6_level_g10_not_yet_successful: Grade 6 students by their Grade 6 level (category) who were or were not yet successful at their first OSSLT or TPCL attempt. Other indicators are named after the EQAO column.'
+      subgroup: 'Student group the cell is for: `all`, or one of male (EQAO G1), female (G2), english_language_learner (E1, from 2023-2024 in Grades 3 and 6 EQAO includes French language learners), special_education_needs (S1, gifted excluded), french_immersion (F1), accommodated_iep_only (A1), accommodated_iep_and_iprc (A2) and, in Grade 10, academic_course, applied_course, locally_developed_course, esl_eld_course and other_course (P1 to P5).'
+      from_category: 'Cohort transition files only: the readable earlier outcome (Grade 6 for a Grade 9 cohort file) of the students whose later outcome is category. `none` where it does not apply, never empty.'
+      from_category_code: 'EQAO''s token for from_category, as written in the source column name. Empty where from_category is none.'
+      from_category_order: 'Position of from_category on its scale (as category_order), for comparing the earlier and the later outcome of a cohort transition. Empty elsewhere.'
+      category: 'The readable value that splits the indicator (level_4, yes, 1_year_before). One spelling per meaning in every year. level_3_or_4 is the share at or above the provincial standard (EQAO levels 3 and 4), the figure reports call students meeting the standard. below_level_1 is EQAO''s NE1 (not enough evidence for level 1). `all` is the count over all subjects or all students. `none` where the indicator is not split, never empty.'
+      category_code: 'EQAO''s token for category, as written in the source column name (L4, Yes, 1). Empty where category is none. Filter on category: the token of one meaning differs between files and years.'
+      category_order: 'Position of category on its scale, so ordered values sort in order (level 0 to 4, agreement 1 to 5, time in Canada, years before). Empty for categories with no order (totals, yes/no, no_data). Sort and compare on this, never on the category text.'
+      is_rollup: '1 for a category (or from_category) that is the total of its sibling categories (level_3_or_4, below_level_3, with_achievement_level), else 0. Leave these out when adding the categories of one indicator, or the students count twice.'
+      count: 'Number of students (or respondents, or schools, as the indicator says). A whole number, empty where count_na_reason says why. A school''s withheld count is empty beside a present board figure, so a sum over schools is too low: use the board''s own row (org_level) for a board total.'
+      count_na_reason: 'Why count is empty: not_reported (EQAO withheld it, N/R), no_data (N/D), below_one_percent (<1%, a percent under 0.5), not_applicable (N/A: the measure does not apply to this row), or not_in_source (EQAO publishes no such number for this cell). None when the value is present. Never empty.'
+      percent: 'The percent EQAO publishes for the cell, from 0 to 100. Its base is the fully participating students (the Grade 10 outcome too, in every year: observed in EQAO''s open data, although EQAO''s workbook wording before 2023-2024 says eligible students).'
+      percent_na_reason: 'Why percent is empty: not_reported (EQAO withheld it, N/R), no_data (N/D), below_one_percent (<1%, a percent under 0.5), not_applicable (N/A: the measure does not apply to this row), or not_in_source (EQAO publishes no such number for this cell). None when the value is present. Never empty.'
+      avg_pct_correct: 'Strands-and-skills files: average percent of the items answered correctly.'
+      avg_pct_correct_na_reason: 'Why avg_pct_correct is empty: not_reported (EQAO withheld it, N/R), no_data (N/D), below_one_percent (<1%, a percent under 0.5), not_applicable (N/A: the measure does not apply to this row), or not_in_source (EQAO publishes no such number for this cell). None when the value is present. Never empty.'
+      median_pct_correct: 'Strands-and-skills files: median percent of the items answered correctly.'
+      median_pct_correct_na_reason: 'Why median_pct_correct is empty: not_reported (EQAO withheld it, N/R), no_data (N/D), below_one_percent (<1%, a percent under 0.5), not_applicable (N/A: the measure does not apply to this row), or not_in_source (EQAO publishes no such number for this cell). None when the value is present. Never empty.'
+      min_pct_correct: 'Strands-and-skills files: lowest percent of the items answered correctly.'
+      min_pct_correct_na_reason: 'Why min_pct_correct is empty: not_reported (EQAO withheld it, N/R), no_data (N/D), below_one_percent (<1%, a percent under 0.5), not_applicable (N/A: the measure does not apply to this row), or not_in_source (EQAO publishes no such number for this cell). None when the value is present. Never empty.'
+      max_pct_correct: 'Strands-and-skills files: highest percent of the items answered correctly.'
+      max_pct_correct_na_reason: 'Why max_pct_correct is empty: not_reported (EQAO withheld it, N/R), no_data (N/D), below_one_percent (<1%, a percent under 0.5), not_applicable (N/A: the measure does not apply to this row), or not_in_source (EQAO publishes no such number for this cell). None when the value is present. Never empty.'
+      middle50_pct_correct: 'Strands-and-skills files: EQAO''s "middle 50%" of the percent correct, kept as text exactly as EQAO writes it (a range, not one number).'
+      middle50_pct_correct_na_reason: 'Why middle50_pct_correct is empty: not_reported (EQAO withheld it, N/R), no_data (N/D), below_one_percent (<1%, a percent under 0.5), not_applicable (N/A: the measure does not apply to this row), or not_in_source (EQAO publishes no such number for this cell). None when the value is present. Never empty.'
+      is_provisional: '1 when the row was read from an embargoed file, which is used only when no final file of that name exists, else 0.'
+      source_file: 'Name of the file the row was read from (the first by name when several hold it).'
+      also_in: 'Other files that held numbers of this cell, equal where they overlap (separated by |). Empty when there were none.'
+      source_columns: 'EQAO source column(s) that gave the row''s values (separated by |), count first.'
+  published_numbers:
+    description: 'One row per published number, the value columns of published_cells stacked into one. The count, percent and strands-and-skills statistics become one value column, and stat names which it is. A value column EQAO does not publish for a cell (reason not_in_source) gives no row. For questions about every number whatever its kind: how many are suppressed, do the two releases agree. The text statistic middle50_pct_correct is not included.'
+    columns:
+      source_columns: 'The EQAO source column(s) that gave the cell''s values (separated by |), as in published_cells. The column of this number is the one for its stat.'
+      stat: 'Which value column of published_cells the number is: count, percent, avg_pct_correct, ...'
+      value: 'The number. Empty where na_reason is not none.'
+      na_reason: 'Why value is empty (not_reported, no_data, below_one_percent, not_applicable). None when it is present.'
+  schools:
+    description: 'One row per school and school year that EQAO''s published figures name: its number, its name and its board. A lookup for names and for counting schools. A name spelled two ways in one year gives the last in alphabetical order.'
+    columns:
+      school_number: 'The school''s number as the Ministry of Education writes it, six digits (045253, where EQAO''s files drop a leading zero, restored here).'
+  boards:
+    description: 'One row per board and school year that EQAO''s published figures name: its number, its name and how many of its schools have rows that year.'
+    columns:
+      board_number: 'The board''s number as the Ministry of Education writes it, B and five digits (B66176, where EQAO''s files write 66176).'
+      schools: 'Number of the board''s schools that EQAO''s published figures name that year.'
+  coverage:
+    description: 'One row per school year, assessment, product and release: how many files and cells were read and how many organisations published_cells holds. A combination with no row was not loaded: pivot it by school_year to see the holes.'
+    columns:
+      files: 'Number of source files that gave rows.'
+      cells: 'Number of rows of published_cells.'
+      organisations: 'Number of distinct organisations (province, boards, schools) with rows.'
+
+# The analysis tables: one table per kind of figure, the organisation level a column (org_level), student groups in the
+# _by_group tables. Each is described here, once. A column the table takes from published_cells keeps that table's wording unless it is described below. The reason
+# columns (<x>_na_reason) and the comparison columns (board_<x>, province_<x>, all_students_<x>) are worded from <x> by R/tables.R.
+analysis_tables:
+  results:
+    description: 'How all students did: one row per organisation (org_level: province, board or school), school year, assessment, eligibility, administration, language and subject. Start here: how many students were registered, how many fully participated (and the rate), and how many met the provincial standard (and the rate). Every school row has the board''s and the province''s figures beside it, and every board row has the province''s. Filter org_level first, because a school, its board and the province are three rows of this table. Then filter administration in Grade 10: overall, fall and spring are three populations, and Overall takes each student''s best score, so they are not parts of a total. Student groups are in results_by_group, the levels in levels, the participation statuses in participation. The 2021-2022 figures are those of a COVID year: in-person students only, the Grade 10 previously eligible cohort of a different definition and Grade 9 measured over the whole year at the end of the course. Compare a 2021-2022 figure with a later year only with that in mind.'
+    columns:
+      subject: 'reading, writing or mathematics (Grade 9: mathematics only), or literacy for the Grade 10 OSSLT. The dictionary''s column_values lists the subjects of each assessment.'
+      registered_count: 'Number of students registered for the assessment of this subject (Grade 3 and 6: registered for the subject, Grade 9: for the assessment, Grade 10: the eligible students). Empty where registered_count_na_reason says why. not_in_source where EQAO publishes no such number.'
+      registered_percent: 'The percent EQAO publishes for the students registered for the subject, of all the students registered for the assessment (Grade 3 reading and writing leave out the French Immersion students). Empty where registered_percent_na_reason says why. EQAO publishes none for Grade 10.'
+      fully_participating_count: 'Number of fully participating students (those with an achievement level, Grade 10: with an outcome), the base of the achievement figures. Empty where fully_participating_count_na_reason says why.'
+      fully_participating_percent: 'The percent EQAO publishes for fully participating students, from 0 to 100: of the registered students. Empty where fully_participating_percent_na_reason says why.'
+      met_standard_count: 'Number of fully participating students who met the provincial standard (level 3 or 4, Grade 10: successful). Empty where met_standard_count_na_reason says why.'
+      met_standard_percent: 'The percent who met the standard, from 0 to 100, as EQAO publishes it. Empty where met_standard_percent_na_reason says why.'
+  results_by_group:
+    description: 'How student groups did: one row per organisation, school year, assessment, eligibility, administration, language, subject and student group (group_type, subgroup), as in results. Every row is a part of a row of results (the same organisation''s everyone), and no row equals it. Never add up the rows of different groups, because they overlap (a girl can also be an English language learner). Beside each row are the same group''s figure at the board and the province, and the figure for everyone in the organisation (all_students_).'
+    columns:
+      subject: 'reading, writing or mathematics (Grade 9: mathematics only), or literacy for the Grade 10 OSSLT. The dictionary''s column_values lists the subjects of each assessment.'
+      group_type: 'What kind of group the row is for: gender, language_learner, special_education_needs, french_immersion, accommodations or course_type (Grade 10). The groups of one type do not overlap. Those of different types do.'
+      subgroup: 'The student group: male, female, english_language_learner (from 2023-2024 in Grades 3 and 6 EQAO includes French language learners), special_education_needs (gifted excluded), french_immersion, accommodated_iep_only, accommodated_iep_and_iprc (Grade 10), academic_course, applied_course, locally_developed_course, esl_eld_course or other_course (Grade 10).'
+      fully_participating_count: 'Number of fully participating students of the group (Grades 3 and 6: the students of the group with an achievement level), the base of the group''s figures. Empty where fully_participating_count_na_reason says why.'
+      met_standard_count: 'Number of fully participating students of the group who met the provincial standard (level 3 or 4, Grade 10: successful).'
+      met_standard_percent: 'The percent of the group who met the standard, from 0 to 100, as EQAO publishes it.'
+  levels:
+    description: 'How all students did, level by level: one row per organisation, school year, assessment, eligibility, administration, language, subject and outcome. The outcome is the level reached (below_level_1 to level_4 in Grades 3, 6 and 9) or successful / not_yet_successful (Grade 10). The totals of other rows (level 3 or 4, below level 3, with an achievement level) are not rows here. level_3_or_4 is met_standard_count in results. The outcomes of one organisation add up to fully_participating_count, which is repeated on each of them: do not add it up over the rows.'
+    columns:
+      subject: 'reading, writing or mathematics (Grade 9: mathematics only), or literacy for the Grade 10 OSSLT. The dictionary''s column_values lists the subjects of each assessment.'
+      outcome: 'What the row counts: the level reached (below_level_1, level_1, level_2, level_3, level_4) or, for Grade 10, successful or not_yet_successful. below_level_1 is EQAO''s NE1 (not enough evidence for level 1).'
+      outcome_order: 'Position of the outcome on the level scale (below_level_1 = 0 to level_4 = 4). Empty for the Grade 10 outcomes. Sort on this, never on the outcome text.'
+      count: 'Number of fully participating students with this outcome. A whole number, empty where count_na_reason says why.'
+      percent: 'The percent EQAO publishes for the outcome, from 0 to 100, of fully_participating_count. Empty where percent_na_reason says why.'
+      base_count: 'Number of fully participating students (those with an achievement level, Grade 10: with an outcome) that count and percent are of. The same on every outcome row of the organisation. Do not add it up over rows.'
+  levels_by_group:
+    description: 'How student groups did, level by level: one row per organisation, school year, assessment, eligibility, administration, language, subject, student group (group_type, subgroup) and outcome, as in levels. The groups overlap, so rows of different groups never add up to everyone. The outcomes of one group add up to the group''s fully_participating_count.'
+    columns:
+      subject: 'reading, writing or mathematics (Grade 9: mathematics only), or literacy for the Grade 10 OSSLT. The dictionary''s column_values lists the subjects of each assessment.'
+      group_type: 'What kind of group the row is for: gender, language_learner, special_education_needs, french_immersion, accommodations or course_type (Grade 10).'
+      subgroup: 'The student group: male, female, english_language_learner, special_education_needs, french_immersion, accommodated_iep_only, accommodated_iep_and_iprc, academic_course, applied_course, locally_developed_course, esl_eld_course or other_course.'
+      outcome: 'What the row counts: the level reached (below_level_1 to level_4) or, for Grade 10, successful or not_yet_successful.'
+      outcome_order: 'Position of the outcome on the level scale (below_level_1 = 0 to level_4 = 4). Empty for the Grade 10 outcomes.'
+      count: 'Number of fully participating students of the group with this outcome.'
+      percent: 'The percent EQAO publishes for the outcome, of the group''s fully_participating_count.'
+      base_count: 'Number of fully participating students of the group that count and percent are of. The same on every outcome row of the group. Do not add it up over rows.'
+  participation:
+    description: 'Who took part: one row per organisation, school year, assessment, eligibility, administration, language, subject and participation status (status). The population is the registered students. The registered students are beside each row (registered_count). The share that met the standard is beside it as context (met_standard_percent). The statuses add up to registered_count in Grades 3, 6 and 9, and in Grade 10 once the exempt are left out (observed on the real data of 2021-2022 to 2025-2026: every group with nothing withheld but two province rows of 2023-2024, previously eligible, fall and overall, which are one student off). The build checks it and warns.'
+    columns:
+      subject: 'reading, writing or mathematics (Grade 9: mathematics only), or literacy for the Grade 10 OSSLT. The dictionary''s column_values lists the subjects of each assessment.'
+      status: 'The participation status the row counts: fully_participating, exempt, absent, no_data and, in Grade 10 only, deferred, osslc (fulfilling the OSSLT requirement by the OSSLC course) or insufficient_evidence. Not every assessment publishes every status (observed: Grade 9 has only fully_participating and no_data): the dictionary''s column_values lists the statuses of each assessment.'
+      count: 'Number of registered students with this status.'
+      percent: 'The percent EQAO publishes, of the registered students.'
+      base_count: 'Number of students registered for the assessment of this subject (Grade 10: the eligible students, the exempt not among the statuses that add up to it) that the percent is of. The same on every status row of the organisation. Do not add it up over rows.'
+      met_standard_percent: 'Context from results: the percent of the organisation''s fully participating students who met the standard, for the same subject and administration.'
+  assessment_totals:
+    description: 'The figures of a whole assessment of an organisation, which are not totals of the subject rows of results: one row per organisation, school year, assessment, eligibility, administration and language. A student who is fully participating in any subject is not fully participating in all of them, so fully_participating_any_subject_count is not the sum of the subjects. The number of schools and the student questionnaire respondents are here too.'
+    columns:
+      students_registered_count: 'Number of students registered for the assessment (any subject, exempt students included, Grades 3, 6 and 9).'
+      students_registered_percent: 'The percent EQAO publishes for the registered students. Empty where students_registered_percent_na_reason says why (EQAO publishes none for most rows).'
+      exempt_all_subjects_count: 'Number of students exempted in all three subjects (Grades 3 and 6).'
+      exempt_all_subjects_percent: 'The percent EQAO publishes for the students exempted in all three subjects, of the registered students.'
+      fully_participating_any_subject_count: 'Number of students fully participating with an achievement level in at least one subject (Grades 3 and 6).'
+      fully_participating_any_subject_percent: 'The percent EQAO publishes for the students fully participating in at least one subject, of the registered students.'
+      eligible_count: 'Number of eligible students (Grade 10).'
+      schools_count: 'Number of schools registered for the assessment (1 on a school row).'
+      questionnaire_respondents_count: 'Number of students who answered the student questionnaire (the questionnaire files'' total, not the respondents of one question).'
+  profile:
+    description: 'Who the students are: one row per organisation, school year, assessment, eligibility, administration, language, subject, characteristic and category. A program (English language learner, special education needs, French Immersion, ALF, PANA, accommodated, provisioned) is a characteristic with the category yes. A characteristic with several values (gender, first language, born outside Canada, time in Canada, year entered the school or the board, Grade 10 course type) has one row per category, and its categories add up to base_count except where noted. Programs do not add up to anything.'
+    columns:
+      subject: 'The subject of the fully participating students counted (reading, writing or mathematics, Grade 9: mathematics, Grade 10: literacy), or `none` for a characteristic EQAO counts over the fully participating students of any subject (Grades 3 and 6: gender, year entered the school or the board, the programs).'
+      characteristic: 'What is described: gender, first_language, born_outside_canada, time_in_canada, year_entered_school, year_entered_board, program_course (Grade 10 course type), english_language_learner, special_education_needs, special_education_needs_accommodated, accommodated, french_immersion_math, french_immersion_read_write, alf_support, pana_support, provisioned, ...'
+      category: 'The category of the characteristic: male, female, no_data, yes, no, under_1_year and others. english_or_french is the first language that is not another one, and yes is a program.'
+      count: 'Number of fully participating students in this category.'
+      percent: 'The percent EQAO publishes. It is a percent of the group EQAO''s definition of the characteristic names: often all the fully participating students (base_count), for some a subgroup (for example the accommodated special education students are a percent of the students with special education needs). Do not recompute it from count and base_count.'
+      base_count: 'Number of fully participating students (of the subject, or of any subject where subject is none) of the same organisation, administration and subject. The published percent of a characteristic is not always of this group (see percent). The same on every row of the organisation, administration and subject. Do not add it up over rows.'
+  questionnaire:
+    description: 'What respondents answered: one row per organisation, school year, assessment, eligibility, administration, language, respondent (student, teacher, principal), subject (the tested subject of Grade 3 and 6 students), grade_taught (teachers), school_level (principals), question and response. The student questionnaire is in the Grade 3, 6, 9 and 10 files, the teacher and principal questionnaires have board and province rows only. respondents_count is the number who answered the question (its responses added up, missing included): the same on every response row of a question. Respondents by gender are in questionnaire_by_group.'
+    columns:
+      respondent: 'Who answered: student, teacher or principal.'
+      subject: 'The subject population of the answer (Grades 3 and 6: reading, writing or mathematics, the test the student wrote). `none` otherwise.'
+      grade_taught: 'Teacher questionnaire only: the assessment the teacher''s questionnaire is for: grade_3, grade_6, grade_9 or osslt (EQAO''s Grade column of the teacher files). `none` otherwise.'
+      respondent_school_level: 'Principal questionnaire only: the level of the responding principal''s school (elementary or secondary). `none` otherwise.'
+      question: 'The question or statement, one name per concept across years. Its wording is in question_text.'
+      question_text: 'EQAO''s wording of the question in that school year, from the text of its source columns (the part its answers share). Empty where EQAO gives no text.'
+      response: 'The answer, as the readable label of EQAO''s response code (agree, not_sure, strongly_agree, response_missing, ...).'
+      response_order: 'The position of response on its question''s scale (arrange(response_order) sorts strongly_disagree to strongly_agree, never to always), in the order of EQAO''s codes. Empty where they give no order.'
+      count: 'Number of respondents who gave this response.'
+      percent: 'The percent EQAO publishes, of the respondents to the question.'
+      base_count: 'Number of respondents to the question: its responses added up, response_missing included. Empty if any response is withheld, with the reason beside it. The same on every response row of the question. Do not add it up over rows.'
+  questionnaire_by_group:
+    description: 'What respondents answered, by respondent gender: one row per organisation, ..., question, response and gender (group_type gender, subgroup female or male: the gender columns EQAO publishes are F and M only), as in questionnaire. Beside each row are the same answer at the board, the province and for all respondents.'
+    columns:
+      respondent: 'Who answered: student.'
+      subject: 'The subject population of the answer (Grades 3 and 6: reading, writing or mathematics). `none` otherwise.'
+      grade_taught: '`none`: the teacher questionnaire has no gender columns.'
+      respondent_school_level: '`none`: the principal questionnaire has no gender columns.'
+      question: 'The question or statement, one name per concept across years. Its wording is in question_text.'
+      question_text: 'EQAO''s wording of the question in that school year, as in questionnaire.'
+      group_type: 'gender.'
+      subgroup: 'female or male: the respondent''s gender.'
+      response: 'The answer, as the readable label of EQAO''s response code.'
+      response_order: 'The position of response on its question''s scale, as in questionnaire.'
+      count: 'Number of respondents of this gender who gave this response.'
+      percent: 'The percent EQAO publishes, of the respondents of this gender to the question.'
+      base_count: 'Number of respondents of this gender to the question: its responses added up. The same on every response row of the question and gender. Do not add it up over rows.'
+  strands:
+    description: 'How all students did on each strand of mathematics (Grades 3, 6 and 9, the strand and skills files): one row per organisation, school year, assessment, language, strand. The statistics (average, median, minimum, maximum and middle 50% of the percent correct) are variables of one observation, the fully participating students. fully_participating_count is how many there are. The share who met the standard is beside the row as context. Groups, and the students at each achievement level, are in strands_by_group.'
+    columns:
+      subject: 'mathematics: the strand files are for mathematics.'
+      strand: 'The strand: a content strand (number, algebra, data, spatial, financial, geometry) or a category of the achievement chart (ku, ap, th).'
+      strand_kind: 'content_strand for the content strands, achievement_category for knowledge and understanding (ku), application (ap) and thinking (th).'
+      fully_participating_count: 'Number of fully participating mathematics students the statistics are of.'
+      met_standard_percent: 'Context from results: the percent of the organisation''s fully participating students who met the standard in mathematics.'
+  strands_by_group:
+    description: 'How student groups did on each strand: one row per organisation, ..., strand and group, as in strands. The groups are the student groups of results_by_group and the students at each achievement level of the subject (group_type achievement_level, subgroup below_level_1 to level_4): EQAO publishes them in the same columns, each with its own count.'
+    columns:
+      subject: 'mathematics: the strand files are for mathematics.'
+      strand: 'The strand: a content strand or a category of the achievement chart.'
+      strand_kind: 'content_strand or achievement_category.'
+      group_type: 'gender, language_learner, special_education_needs, french_immersion, or achievement_level (the students at one level of mathematics).'
+      subgroup: 'The student group or the achievement level.'
+      fully_participating_count: 'Number of fully participating mathematics students of the group the statistics are of.'
+  cohorts:
+    description: 'The students of a grade who were also tested in an earlier grade (EQAO''s cohort files, from 2024-2025): one row per organisation, school year, cohort (G3_G6, G6_G9, G6_G10), language and subject. How many make up the cohort and how many are matched with a fully participating record of the earlier grade. The assessment column is the later grade. The levels they reached are in cohort_transitions, split by the earlier level.'
+    columns:
+      cohort: 'The pair of grades: G3_G6 (Grade 6 students tested in Grade 3), G6_G9 (Grade 9 from Grade 6), G6_G10 (first-time eligible Grade 10 students from Grade 6).'
+      subject: 'The subject the row is for (Grade 6 cohorts: reading, writing, mathematics, Grade 9: mathematics reported as none, Grade 10: reading and writing of Grade 6 for the matched students, none for the cohort sizes).'
+      cohort_students_count: 'Number of students of the later grade registered (in the subject) in the cohort.'
+      cohort_fully_participating_count: 'Number of the cohort''s students fully participating (with an achievement level) in the subject.'
+      cohort_fully_participating_any_subject_count: 'Number of the cohort''s students fully participating in at least one subject (Grade 6 cohort).'
+      cohort_matched_count: 'Number of fully participating students matched with a fully participating record of the earlier grade.'
+      cohort_matched_percent: 'The percent EQAO publishes for the matched students, of the cohort''s fully participating students.'
+      cohort_eligible_count: 'Number of first-time eligible students (Grade 10 cohort).'
+  cohort_results:
+    description: 'The 2 by 2 of a cohort: whether the matched students met the standard in the earlier grade (prior_standard, EQAO''s L34 and B34) and how many of each met it in the later grade (Grade 10: were successful). One row per organisation, school year, cohort, language, subject and prior_standard. from_count is how many students started from that side.'
+    columns:
+      cohort: 'The pair of grades: G3_G6, G6_G9, G6_G10.'
+      subject: 'The subject the row is for.'
+      prior_standard: 'met or not_met: whether the students met the standard (level 3 or 4) in the earlier grade.'
+      from_count: 'Number of matched students with this prior_standard: those who met and those who did not meet the standard in the later grade added up (empty if either is withheld).'
+      met_standard_count: 'Number of those students who met the standard in the later grade (Grade 10: were successful).'
+      met_standard_percent: 'The percent EQAO publishes, of from_count.'
+  cohort_transitions:
+    description: 'The 5 by 5 of a cohort: the level in the earlier grade (from_outcome) and the level in the later grade (to_outcome, for the Grade 10 cohort successful or not_yet_successful). One row per organisation, school year, cohort, language, subject, from_outcome and to_outcome. from_count is how many matched students had the earlier level.'
+    columns:
+      cohort: 'The pair of grades: G3_G6, G6_G9, G6_G10.'
+      subject: 'The subject the row is for.'
+      from_outcome: 'The level in the earlier grade: below_level_1 to level_4.'
+      to_outcome: 'The level in the later grade (below_level_1 to level_4), or successful / not_yet_successful for the Grade 10 cohort.'
+      count: 'Number of matched students with this earlier and later outcome.'
+      percent: 'The percent EQAO publishes, of from_count.'
+      from_count: 'Number of matched students with the earlier level (EQAO''s matched achievement in the earlier grade). The same on every row of that level.'

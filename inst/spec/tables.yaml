@@ -1,0 +1,466 @@
+# The tables made from the Ministry of Education's files, and the summary views: one declaration each.
+# A declaration gives the table's description, its key, the school years it covers (or `snapshot: true`), and each column in order with
+# its type, its accepted values (coded columns) and its description. check_declared() checks a table against its declaration;
+# declared_docs() gives the descriptions the catalog and the release use. `schema: audit` puts a table with the build's own checks,
+# out of the analysts' data.
+# `sources`: every column of every source file, with its home (`table.column`) or the reason it is left out. check_source_columns() stops the
+# build on a column not named here.
+
+tables:
+  school_directory:
+    description: >-
+      One row per school: the dataset's list of schools. The Ministry's attributes (identity, address, contact, location, French as a
+      second language programs) come from its School information and student demographics workbook; region, board language and opening
+      date come from the public school contact list. Every other school a table names (EQAO's results, the enrolment files, the French
+      and SHSM lists) has a row with its name and board only: in_ministry_directory and in_eqao_results say which sources list it. A
+      snapshot, not a series: the workbook describes the 2024-25 school year (extracted on as_of_date); a school's enrolment of each year
+      is in enrolment.
+    key: [school_number]
+    snapshot: true
+    columns:
+      board_number: {type: VARCHAR, description: "The board's number as the Ministry writes it, B and five digits (B66176); none where no file names the school's board."}
+      board_name: {type: VARCHAR, description: "The board's name as the Ministry writes it."}
+      board_type: {type: VARCHAR, values: [catholic_district, public_district, protestant_separate_authority, secondary_authority, provincial_hospital, public_school_board, college], description: "The kind of board (the workbook's Board Type)."}
+      region: {type: VARCHAR, values: [west, central, east, toronto, north], description: "The Ministry's region of the school (contact list)."}
+      board_language: {type: VARCHAR, values: [english, french], description: "The language of the board (contact list)."}
+      school_number: {type: VARCHAR, description: "The school's number as the Ministry writes it: six digits (045253), or SC and four digits for a school not yet numbered. EQAO's files drop a leading zero; every table of this dataset has it."}
+      in_ministry_directory: {type: INTEGER, values: [0, 1], description: "1 if the Ministry's workbook lists the school (its attributes are then filled)."}
+      in_eqao_results: {type: INTEGER, values: [0, 1], description: "1 if EQAO's results name the school in any school year (the schools table)."}
+      school_name: {type: VARCHAR, description: "The school's name: the Ministry's, with its known misspellings fixed (a type word written twice, a missing parenthesis); EQAO's spelling only for a school no Ministry file names."}
+      school_name_as_published: {type: VARCHAR, description: "The school's name exactly as the workbook writes it."}
+      school_type: {type: VARCHAR, values: [catholic, hospital, protestant_separate, provincial, public], description: "The kind of school (the workbook's School Type)."}
+      school_special_condition: {type: VARCHAR, values: [adult, alternative, blind, continuing_education, deaf, deaf_blind, demonstration, junior_high_school, not_applicable, online_school, vocational_occupational], description: "The Ministry's special condition of the school; not_applicable for most schools."}
+      school_level: {type: VARCHAR, values: [elementary, secondary], description: "Elementary or secondary school."}
+      school_language: {type: VARCHAR, values: [english, french], description: "The language of instruction."}
+      grade_range: {type: VARCHAR, description: "The grades the school teaches, as the Ministry writes them (JK-8, 9-12); SK is senior kindergarten, which the Ministry writes K."}
+      offers_fsl_core: {type: INTEGER, values: [0, 1], description: "1 if the school offers core French as a second language, 0 if not; NA when the school is not on the Ministry's 2024-25 list (offers_fsl_na_reason)."}
+      offers_fsl_extended: {type: INTEGER, values: [0, 1], description: "As offers_fsl_core, for extended French."}
+      offers_fsl_immersion: {type: INTEGER, values: [0, 1], description: "As offers_fsl_core, for French immersion."}
+      offers_fsl_na_reason: {type: VARCHAR, values: [none, not_on_list], description: "not_on_list where the school is not on the Ministry's list of schools offering French as a second language (the list is not every school; the three offers_fsl_ columns are then NA); none otherwise."}
+      opened_date: {type: DATE, description: "The date the school opened (contact list)."}
+      street: {type: VARCHAR, description: "Street address."}
+      building_suite: {type: VARCHAR, description: "Building or suite."}
+      po_box: {type: VARCHAR, description: "Post office box."}
+      municipality: {type: VARCHAR, description: "Municipality."}
+      city: {type: VARCHAR, description: "City."}
+      postal_code: {type: VARCHAR, description: "Postal code, written A1A 1A1."}
+      fsa: {type: VARCHAR, description: "The forward sortation area: the postal code's first three characters, also a Statistics Canada census geography."}
+      da_uid: {type: VARCHAR, description: "The 2021 Census dissemination area (DAUID, eight digits) the school's point lies in; NA without coordinates."}
+      ct_uid: {type: VARCHAR, description: "The census tract of that area (CTUID); NA where the area is in none."}
+      csd_uid: {type: VARCHAR, description: "The census subdivision (municipality) of that area (CSDUID, seven digits)."}
+      cd_uid: {type: VARCHAR, description: "The census division (county or region) of that area (CDUID, four digits)."}
+      pr_uid: {type: VARCHAR, values: ["35"], description: "The province's code (PRUID: 35, Ontario)."}
+      phone: {type: VARCHAR, description: "Phone number."}
+      fax: {type: VARCHAR, description: "Fax number."}
+      school_website: {type: VARCHAR, description: "The school's website."}
+      board_website: {type: VARCHAR, description: "The board's website."}
+      latitude: {type: DOUBLE, description: "Latitude (WGS 84)."}
+      longitude: {type: DOUBLE, description: "Longitude (WGS 84)."}
+      as_of_date: {type: DATE, description: "The date of the snapshot: the Ministry's extract date of the workbook."}
+      contact_list_na_reason: {type: VARCHAR, values: [none, not_in_source], description: "not_in_source where the school is not on the contact list (region, board_language and opened_date are then NA); none otherwise."}
+
+  enrolment:
+    description: >-
+      One row per school and school year: the students enrolled, from the Ministry's enrolment by school (rounded to 5 from
+      2018-2019; fewer than 10 suppressed). There is no row for a board: add its schools, and count the rows with no count beside the sum. A
+      school's 2024-25 count also appears in the information workbook, another release; the two differ for a few schools.
+    key: [school_year, school_number]
+    school_years: [2011-2012, 2024-2025]
+    columns:
+      school_year: {type: VARCHAR, description: "School year."}
+      board_number: {type: VARCHAR, description: "The board's number, B and five digits (B66176)."}
+      board_name: {type: VARCHAR, description: "The board's name as the Ministry writes it."}
+      school_number: {type: VARCHAR, description: "The school's number, six digits (045253)."}
+      school_name: {type: VARCHAR, description: "The school's name (as in school_directory)."}
+      count: {type: INTEGER, description: "Students enrolled, rounded to 5 by the Ministry from 2018-2019 (the earlier years are not rounded)."}
+      count_na_reason: {type: VARCHAR, values: [none, suppressed, not_in_source], description: "Why count is NA: suppressed (fewer than 10), not_in_source (a school of the information workbook the enrolment file does not list); none when it is a count."}
+
+  enrolment_by_grade:
+    description: >-
+      One row per school, school year and grade (JK, SK, 1 to 12): the students enrolled in the grade, from the Ministry's enrolment by
+      grade (rounded to 5; fewer than 10 suppressed). A school's grades do not add up to its enrolment exactly, because of the rounding. There
+      is no row for a board.
+    key: [school_year, school_number, grade]
+    school_years: [2024-2025, 2024-2025]
+    columns:
+      school_year: {type: VARCHAR, description: "School year."}
+      board_number: {type: VARCHAR, description: "The board's number, B and five digits (B66176)."}
+      board_name: {type: VARCHAR, description: "The board's name as the Ministry writes it."}
+      school_number: {type: VARCHAR, description: "The school's number, six digits (045253)."}
+      school_name: {type: VARCHAR, description: "The school's name (as in school_directory)."}
+      grade: {type: VARCHAR, values: [JK, SK, "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], description: "The grade enrolled: JK, SK (the Ministry's Kindergarten), 1 to 12. Sort with grade_order."}
+      count: {type: INTEGER, description: "Students enrolled in the grade, rounded to 5."}
+      count_na_reason: {type: VARCHAR, values: [none, suppressed, not_applicable], description: "Why count is NA: suppressed (fewer than 10), not_applicable (a grade the school does not teach); none when it is a count."}
+      grade_order: {type: INTEGER, description: "The grade's place in order: JK 1, SK 2, Grade 1 to 12 as 3 to 14."}
+
+  demographics:
+    description: >-
+      One row per school, board or province, school year and indicator: the share of students (or of school-aged children) with a
+      characteristic: lower-income households, parents without a degree, special education, gifted, first language, newcomers. School
+      shares are the Ministry's workbooks' (2022-23 to 2024-25, the years whose census shares come from the 2021 Census; 2023-24 is a
+      preliminary release). Board and province shares are this dataset's calculation from the schools' shares, weighted by enrolment
+      (source derived_from_schools); the province's special education and gifted shares come from the Ministry's counts. School rows carry
+      the board's and the province's share. A school share of exactly 0 is as the Ministry publishes it (possibly a small share rounded,
+      not stated by the Ministry).
+    key: [school_year, org_level, board_number, school_number, indicator]
+    school_years: [2022-2023, 2024-2025]
+    columns:
+      school_year: {type: VARCHAR, description: "School year."}
+      org_level: {type: VARCHAR, values: [school, board, province], description: "Whose share the row holds: school, board or province."}
+      board_number: {type: VARCHAR, description: "The board's number, B and five digits (B66176); none on province rows."}
+      board_name: {type: VARCHAR, description: "The board's name as the Ministry writes it; NA on province rows."}
+      school_number: {type: VARCHAR, description: "The school's number, six digits (045253); none on board and province rows."}
+      school_name: {type: VARCHAR, description: "The school's name (as in school_directory); NA on board and province rows."}
+      indicator: {type: VARCHAR, values: [low_income, parents_no_degree, special_education_not_gifted, gifted, first_language_not_english, newcomer_not_english, first_language_not_french, newcomer_not_french], description: "What the share counts."}
+      source: {type: VARCHAR, values: [school_information_workbook, derived_from_schools, special_education_enrolment_over_workbook_enrolment], description: "Where the share comes from: school_information_workbook (schools), derived_from_schools (boards and province: the schools' shares weighted by their enrolment of the year), special_education_enrolment_over_workbook_enrolment (the province's special education and gifted: the Ministry's counts over the workbook's enrolment)."}
+      population: {type: VARCHAR, values: [students, school_aged_children], description: "Whom the share is of: students (the school's students) or school_aged_children (every child of school age in the school's area: low_income only)."}
+      basis: {type: VARCHAR, values: [census_2021, school_records], description: "Where the numerator comes from: census_2021 (the 2021 Census: low_income, parents_no_degree) or school_records."}
+      count: {type: INTEGER, description: "Students with the characteristic: only on the province rows computed from the Ministry's counts."}
+      count_na_reason: {type: VARCHAR, values: [none, not_in_source], description: "Why count is NA: not_in_source (no file gives a count); none when it is a count."}
+      percent: {type: DOUBLE, description: "The share, from 0 to 100 (randomly rounded by the Ministry for a school)."}
+      percent_na_reason: {type: VARCHAR, values: [none, suppressed, no_data, not_reported, not_available], description: "Why percent is NA: suppressed (SP), no_data (N/D), not_reported (N/R), not_available (the Ministry's NA: the school has no such students or no figure); none when it is a number."}
+      base_count: {type: INTEGER, description: "Students the board's or province's share is of: the enrolment of the schools averaged, or the workbook's enrolment summed. It repeats on every row of the same board, year and indicator: never add it across indicators."}
+      base_count_na_reason: {type: VARCHAR, values: [none, not_in_source], description: "Why base_count is NA: not_in_source (school rows); none when it is a count."}
+      board_percent: {type: DOUBLE, description: "The board's share of the same indicator and year, on school rows; NA where the board has none."}
+      province_percent: {type: DOUBLE, description: "The province's share of the same indicator and year, on school and board rows."}
+
+  shsm_programs:
+    description: >-
+      One row per school and economic sector: a Specialist High Skills Major program the school offers in 2025-26 (the Ministry's program
+      list).
+    key: [school_year, school_number, sector]
+    school_years: [2025-2026, 2025-2026]
+    columns:
+      school_year: {type: VARCHAR, description: "School year of the list."}
+      board_number: {type: VARCHAR, description: "The board's number, B and five digits (B66176), from school_directory; none where no file names the school's board."}
+      board_name: {type: VARCHAR, description: "The board's name as the Ministry writes it."}
+      school_number: {type: VARCHAR, description: "The school's number, six digits (045253)."}
+      school_name: {type: VARCHAR, description: "The school's name (as in school_directory)."}
+      sector: {type: VARCHAR, description: "The program's economic sector, as the Ministry names it."}
+      years_running: {type: INTEGER, description: "How many years the program has run, as of 2025-26."}
+
+  school_child_care:
+    description: >-
+      One row per school and licensed child-care site in its building (the Ministry's monthly list of licensed child care): a site at the
+      same postal code and street number as the school's address. A building with two schools gives a site two rows; a site in no
+      school's building is not in this table. The site is a licensee's, not the school's own program. A snapshot of one date (as_of_date),
+      in the school year that date falls in.
+    key: [school_number, licence_number]
+    snapshot: true
+    columns:
+      as_of_date: {type: DATE, description: "The date of the list's snapshot."}
+      licence_number: {type: VARCHAR, description: "The child-care licence number."}
+      board_number: {type: VARCHAR, description: "The school's board, B and five digits (B66176)."}
+      board_name: {type: VARCHAR, description: "The board's name as the Ministry writes it."}
+      school_number: {type: VARCHAR, description: "The number of the school in whose building the site is, six digits (045253)."}
+      school_name: {type: VARCHAR, description: "The school's name (as in school_directory)."}
+      site_name: {type: VARCHAR, description: "The child-care site's name."}
+      program_type: {type: VARCHAR, values: [child_care_centre, home_child_care_agency], description: "The kind of licence."}
+      offers_full_day: {type: INTEGER, values: [0, 1], description: "1 if the site offers full-day care (6 hours or more in a day)."}
+      offers_half_day: {type: INTEGER, values: [0, 1], description: "1 if the site offers half-day care (less than 6 hours)."}
+      offers_extended_hours: {type: INTEGER, values: [0, 1], description: "1 if the site offers extended hours (more than 12 hours)."}
+      offers_flexible_hours: {type: INTEGER, values: [0, 1], description: "1 if the site offers flexible hours (shifts, evenings)."}
+      offers_before_school: {type: INTEGER, values: [0, 1], description: "1 if the site offers care before school."}
+      offers_after_school: {type: INTEGER, values: [0, 1], description: "1 if the site offers care after school."}
+      offers_overnight: {type: INTEGER, values: [0, 1], description: "1 if the site offers overnight care."}
+      offers_weekend: {type: INTEGER, values: [0, 1], description: "1 if the site offers weekend care."}
+      offers_na_reason: {type: VARCHAR, values: [none, not_available], description: "not_available where the list gives no program option (the eight offers_ columns are then NA); none otherwise."}
+      licence_status: {type: VARCHAR, values: [active, inactive], description: "The licence's status."}
+      service_language: {type: VARCHAR, description: "The languages of service, as the list writes them."}
+      street_number: {type: VARCHAR, description: "Street number of the site."}
+      street_name: {type: VARCHAR, description: "Street name of the site."}
+      street_type: {type: VARCHAR, description: "Street type of the site."}
+      city: {type: VARCHAR, description: "City of the site."}
+      postal_code: {type: VARCHAR, description: "Postal code of the site, written A1A 1A1."}
+
+  board_outcomes:
+    description: >-
+      One row per board (or the province) and indicator: the share of a board's secondary students who earned their credits by the end of
+      Grade 10 or 11, or graduated in four or five years (the Ministry's School Board Achievements and Progress). Board rows carry the
+      province's share.
+    key: [school_year, board_number, indicator]
+    school_years: [2024-2025, 2024-2025]
+    columns:
+      school_year: {type: VARCHAR, description: "School year of the release."}
+      org_level: {type: VARCHAR, values: [board, province], description: "board or province."}
+      board_number: {type: VARCHAR, description: "The board's number, B and five digits (B66176); none on province rows."}
+      board_name: {type: VARCHAR, description: "The board's name as the Ministry writes it; NA on province rows."}
+      indicator: {type: VARCHAR, values: [credits_by_end_of_grade_10, credits_by_end_of_grade_11, graduated_in_four_years, graduated_in_five_years], description: "What the share counts."}
+      grade_9_cohort: {type: VARCHAR, values: [none, 2020-2021, 2021-2022], description: "The school year the graduates entered Grade 9; none for the credits."}
+      percent: {type: DOUBLE, description: "The share, from 0 to 100."}
+      percent_na_reason: {type: VARCHAR, values: [none, not_available], description: "Why percent is NA: not_available (N/A or - in the release); none when it is a number."}
+      change_points: {type: DOUBLE, description: "The Ministry's Progress column: the change in the share since its previous report, in percentage points (2.5 is a rise from 80 to 82.5). The previous report's year is not stated in the table (inferred: the year before)."}
+      change_points_na_reason: {type: VARCHAR, values: [none, not_available], description: "Why change_points is NA: not_available (N/A or - in the release); none when it is a number."}
+      province_percent: {type: DOUBLE, description: "The province's share of the same indicator, on board rows."}
+
+  enrolment_releases:
+    schema: audit
+    description: >-
+      One row per school of the 2024-25 information workbook or enrolment file: the workbook's enrolment beside the enrolment file's, two
+      releases of one count. The build reports the schools where they differ; analysts read enrolment.
+    key: [school_number]
+    school_years: [2024-2025, 2024-2025]
+    columns:
+      school_year: {type: VARCHAR, description: "School year."}
+      school_number: {type: VARCHAR, description: "The school's number, six digits."}
+      count: {type: INTEGER, description: "The enrolment file's count (enrolment.count)."}
+      count_na_reason: {type: VARCHAR, values: [none, suppressed, not_in_source], description: "Why count is NA."}
+      workbook_count: {type: INTEGER, description: "The information workbook's enrolment, rounded to 5."}
+      workbook_count_na_reason: {type: VARCHAR, values: [none, suppressed, not_available, not_in_source], description: "Why workbook_count is NA: suppressed, not_available (the workbook's codes), not_in_source (a school the workbook lacks)."}
+
+  school_summary:
+    view: true
+    description: >-
+      One row per school and school year of EQAO's results: the school, its enrolment, its demographic shares and its headline results on
+      one row. The schools of a year are those EQAO's results list that year (in_eqao_results) and those of the enrolment file paired with
+      it (in_enrolment): count a board's schools with one of the two, and say which. The Ministry's figures stop earlier than EQAO's, so each
+      row pairs the year with the latest Ministry year at or before it, and names it (enrolment_year, demographics_year). Made from the
+      other tables when read.
+    key: [school_year, school_number]
+    school_years: [2021-2022, 2025-2026]
+    columns:
+      school_year: {type: VARCHAR, description: "School year of EQAO's results."}
+      board_number: {type: VARCHAR, description: "The board's number, B and five digits (B66176)."}
+      board_name: {type: VARCHAR, description: "The board's name (as in school_directory, else EQAO's)."}
+      school_number: {type: VARCHAR, description: "The school's number, six digits (045253)."}
+      school_name: {type: VARCHAR, description: "The school's name (as in school_directory, else EQAO's)."}
+      school_level: {type: VARCHAR, values: [elementary, secondary], description: "Elementary or secondary (school_directory); NA for a school the Ministry's workbook does not list."}
+      in_eqao_results: {type: INTEGER, values: [0, 1], description: "1 if EQAO's results list the school this school year."}
+      in_enrolment: {type: INTEGER, values: [0, 1], description: "1 if the enrolment file of enrolment_year lists the school."}
+      enrolment_year: {type: VARCHAR, description: "The school year of enrolment: the latest year of the enrolment table at or before school_year."}
+      enrolment_count: {type: INTEGER, description: "Students enrolled in enrolment_year (enrolment.count)."}
+      enrolment_count_na_reason: {type: VARCHAR, values: [none, suppressed, not_in_source], description: "Why enrolment_count is NA: suppressed (fewer than 10), not_in_source (the enrolment file of enrolment_year does not list the school)."}
+      demographics_year: {type: VARCHAR, description: "The school year of the demographic shares: the latest year of demographics at or before school_year; NA before the first."}
+      low_income_percent: {type: DOUBLE, description: "Share of school-aged children in lower-income households (demographics, indicator low_income); NA where demographics has none: see its reason there."}
+      parents_no_degree_percent: {type: DOUBLE, description: "Share of students whose parents have no degree, diploma or certificate (demographics)."}
+      special_education_not_gifted_percent: {type: DOUBLE, description: "Share of students receiving special education services, gifted left out (demographics)."}
+      gifted_percent: {type: DOUBLE, description: "Share of students identified as gifted (demographics)."}
+      first_language_not_english_percent: {type: DOUBLE, description: "Share of students whose first language is not English (demographics)."}
+      newcomer_not_english_percent: {type: DOUBLE, description: "Share of students new to Canada from a non-English-speaking country (demographics)."}
+      first_language_not_french_percent: {type: DOUBLE, description: "Share of students whose first language is not French (demographics)."}
+      newcomer_not_french_percent: {type: DOUBLE, description: "Share of students new to Canada from a non-French-speaking country (demographics)."}
+      g3_reading_met_standard_percent: {type: DOUBLE, description: "Grade 3 reading: share of students at or above the provincial standard (results); NA where results has no number: see its reason there."}
+      g3_writing_met_standard_percent: {type: DOUBLE, description: "Grade 3 writing, as g3_reading_met_standard_percent."}
+      g3_mathematics_met_standard_percent: {type: DOUBLE, description: "Grade 3 mathematics, as g3_reading_met_standard_percent."}
+      g6_reading_met_standard_percent: {type: DOUBLE, description: "Grade 6 reading, as g3_reading_met_standard_percent."}
+      g6_writing_met_standard_percent: {type: DOUBLE, description: "Grade 6 writing, as g3_reading_met_standard_percent."}
+      g6_mathematics_met_standard_percent: {type: DOUBLE, description: "Grade 6 mathematics, as g3_reading_met_standard_percent."}
+      g9_mathematics_met_standard_percent: {type: DOUBLE, description: "Grade 9 mathematics, as g3_reading_met_standard_percent."}
+      g10_literacy_met_standard_percent: {type: DOUBLE, description: "The Grade 10 literacy test (OSSLT): share of first-time eligible students who were successful, both administrations together (results)."}
+
+  province_summary:
+    view: true
+    description: >-
+      One row per school year, assessment and subject: Ontario's share of students at or above the provincial standard over both
+      languages, computed by this dataset from EQAO's counts (EQAO publishes the province once per language: those rows are in results).
+      Grade 10: first-time and previously eligible students together, both administrations. Made from results when read.
+    key: [school_year, assessment, subject]
+    school_years: [2021-2022, 2025-2026]
+    columns:
+      school_year: {type: VARCHAR, description: "School year."}
+      assessment: {type: VARCHAR, values: [G3, G6, G9, G10], description: "G3, G6, G9 or G10 (the OSSLT)."}
+      subject: {type: VARCHAR, values: [reading, writing, mathematics, literacy], description: "The subject."}
+      fully_participating_count: {type: INTEGER, description: "Fully participating students, English and French together (Grade 10: eligible students with an outcome)."}
+      met_standard_count: {type: INTEGER, description: "Of them, students at or above the standard (Grade 10: successful)."}
+      met_standard_percent: {type: DOUBLE, description: "met_standard_count over fully_participating_count, as a percent rounded to one decimal: computed, not EQAO's."}
+
+sources:
+  information_workbook:
+    file: The School information and student demographics workbook (every year read)
+    home:
+      Board Number: school_directory.board_number
+      Board Name: school_directory.board_name
+      Board Type: school_directory.board_type
+      School Number: school_directory.school_number
+      School Name: school_directory.school_name
+      School Type: school_directory.school_type
+      School Special Condition Code: school_directory.school_special_condition
+      School Level: school_directory.school_level
+      School Language: school_directory.school_language
+      Grade Range: school_directory.grade_range
+      Building Suite: school_directory.building_suite
+      P.O. Box: school_directory.po_box
+      Street: school_directory.street
+      Municipality: school_directory.municipality
+      City: school_directory.city
+      Postal Code: school_directory.postal_code
+      Phone Number: school_directory.phone
+      Fax Number: school_directory.fax
+      School Website: school_directory.school_website
+      Board Website: school_directory.board_website
+      Enrolment: enrolment_releases.workbook_count
+      Latitude: school_directory.latitude
+      Longitude: school_directory.longitude
+      Percentage of Students Whose First Language Is Not English: demographics.percent
+      Percentage of Students Whose First Language Is Not French: demographics.percent
+      Percentage of Students Who Are New to Canada from a Non-English Speaking Country: demographics.percent
+      Percentage of Students Who Are New to Canada from a Non-French Speaking Country: demographics.percent
+      Percentage of Students Receiving Special Education Services: demographics.percent
+      Percentage of Students Identified as Gifted: demographics.percent
+      Percentage of School-Aged Children Who Live in Low-Income Households: demographics.percent
+      Percentage of Students Whose Parents Have No Degree, Diploma or Certificate: demographics.percent
+      Extract Date: school_directory.as_of_date
+    excluded:
+      Province: Ontario on every row.
+      Percentage of Grade 3 Students Achieving the Provincial Standard in Reading: &eqao_copy EQAO's result, which results holds; the build checks that the two agree.
+      Change in Grade 3 Reading Achievement Over Three Years: &eqao_change The change of EQAO's result over three years, which results gives; the build checks that the two agree.
+      Percentage of Grade 3 Students Achieving the Provincial Standard in Writing: *eqao_copy
+      Change in Grade 3 Writing Achievement Over Three Years: *eqao_change
+      Percentage of Grade 3 Students Achieving the Provincial Standard in Mathematics: *eqao_copy
+      Change in Grade 3 Mathematics Achievement Over Three Years: *eqao_change
+      Percentage of Grade 6 Students Achieving the Provincial Standard in Reading: *eqao_copy
+      Change in Grade 6 Reading Achievement Over Three Years: *eqao_change
+      Percentage of Grade 6 Students Achieving the Provincial Standard in Writing: *eqao_copy
+      Change in Grade 6 Writing Achievement Over Three Years: *eqao_change
+      Percentage of Grade 6 Students Achieving the Provincial Standard in Mathematics: *eqao_copy
+      Change in Grade 6 Mathematics Achievement Over Three Years: *eqao_change
+      Percentage of Grade 9 Students Achieving the Provincial Standard in Mathematics: *eqao_copy
+      Change in Grade 9 Mathematics Achievement Over Three Years: *eqao_change
+      Percentage of Students That Passed the Grade 10 OSSLT on Their First Attempt: *eqao_copy
+      Change in Grade 10 OSSLT Literacy Achievement Over Three Years: *eqao_change
+  contact_list:
+    file: The public school contact list
+    home:
+      Region: school_directory.region
+      Board Language: school_directory.board_language
+      School Number: school_directory.school_number
+      Date Open: school_directory.opened_date
+    excluded:
+      Board Number: &workbook The information workbook's value is kept (the build compares the school's name, city and postal code and reports differences).
+      Board Name: *workbook
+      Board Type: *workbook
+      School Name: *workbook
+      School Level: *workbook
+      School Language: *workbook
+      School Type: *workbook
+      School Special Conditions: *workbook
+      Suite: *workbook
+      PO Box: *workbook
+      Street: *workbook
+      City: *workbook
+      Province: *workbook
+      Postal Code: *workbook
+      Phone: *workbook
+      Fax: *workbook
+      Grade Range: *workbook
+      Website: *workbook
+      Board Website: *workbook
+      Email: &contact A contact e-mail address, not a figure; school_directory gives the website (decided in deep pass B, 2026-12-08).
+  enrolment_by_school:
+    file: The enrolment by school (every year read)
+    home:
+      Board Number: enrolment.board_number
+      School Number: enrolment.school_number
+      Enrolment: enrolment.count
+    excluded:
+      Board Name: &directory_name The name in school_directory is used; the file's names a school the workbook lacks.
+      School Name: *directory_name
+      School Level: &directory An attribute school_directory holds (the information workbook's).
+      School Type: *directory
+      School Language: *directory
+  enrolment_by_grade:
+    file: The enrolment by grade
+    home:
+      Board Number: enrolment_by_grade.board_number
+      School Number: enrolment_by_grade.school_number
+      Junior Kindergarten Enrolment: enrolment_by_grade.count
+      Kindergarten Enrolment: enrolment_by_grade.count
+      Grade 1 Enrolment: enrolment_by_grade.count
+      Grade 2 Enrolment: enrolment_by_grade.count
+      Grade 3 Enrolment: enrolment_by_grade.count
+      Grade 4 Enrolment: enrolment_by_grade.count
+      Grade 5 Enrolment: enrolment_by_grade.count
+      Grade 6 Enrolment: enrolment_by_grade.count
+      Grade 7 Enrolment: enrolment_by_grade.count
+      Grade 8 Enrolment: enrolment_by_grade.count
+      Grade 9 Enrolment: enrolment_by_grade.count
+      Grade 10 Enrolment: enrolment_by_grade.count
+      Grade 11 Enrolment: enrolment_by_grade.count
+      Grade 12 Enrolment: enrolment_by_grade.count
+    excluded:
+      Board Name: *directory_name
+      School Name: *directory_name
+      School Type: *directory
+      School Level: *directory
+      School Language: *directory
+  french_programs:
+    file: The schools offering French as a second language
+    home:
+      Board Number: school_directory.board_number
+      School Number: school_directory.school_number
+      FSL Core: school_directory.offers_fsl_core
+      FSL Extended: school_directory.offers_fsl_extended
+      FSL Immersion: school_directory.offers_fsl_immersion
+    excluded:
+      Board Name: *directory_name
+      School Name: *directory_name
+      School City: *directory
+      School Phone Number: *directory
+      School Type: *directory
+      School Level: *directory
+      Board Email: *contact
+      School Email: *contact
+  shsm:
+    file: The Specialist High Skills Major program list
+    home:
+      MIDENT: shsm_programs.school_number
+      Sector: shsm_programs.sector
+      Age_of_Program_in_25-26: shsm_programs.years_running
+    excluded:
+      Board_Name: The board comes from school_directory, by the school's number.
+      School_Name: *directory_name
+      City: *directory
+      Language: *directory
+  child_care:
+    file: The licensed child care facilities
+    home:
+      Report Snapshot Date: school_child_care.as_of_date
+      Program Type Desc: school_child_care.program_type
+      Child Care Site Name: school_child_care.site_name
+      Licence Number: school_child_care.licence_number
+      Program Option: school_child_care.offers_full_day
+      Licence Status: school_child_care.licence_status
+      Language of Service Desc: school_child_care.service_language
+      Street Number: school_child_care.street_number
+      Street Name: school_child_care.street_name
+      Street Type: school_child_care.street_type
+      City: school_child_care.city
+      Postal Code: school_child_care.postal_code
+    excluded:
+      Licensee Name: A person's name for about a fifth of the sites.
+      Province: Ontario on every row.
+      Region Display Name: &licensing The licensing ministry's administration of the site, not about the school (decided in deep pass B, 2026-12-08).
+      CMSM DSSAB Name: *licensing
+      Original Issue Date: *licensing
+      Closure or Termination Date: *licensing
+  board_outcomes:
+    file: The School Board Achievements and Progress table
+    home:
+      Board Number: board_outcomes.board_number
+      Credit Accumulation by the end of Grade 10: board_outcomes.percent
+      Progress in Credit Accumulation by the end of Grade 10: board_outcomes.change_points
+      Credit Accumulation by the end of Grade 11: board_outcomes.percent
+      Progress in Credit Accumulation by the end of Grade 11: board_outcomes.change_points
+      Four Year Graduation Rate 2021-2022 Grade 9 Cohort: board_outcomes.percent
+      Progress in Four Year Graduation Rate 2021-2022 Grade 9 Cohort: board_outcomes.change_points
+      Five Year Graduation Rate 2020-2021 Grade 9 Cohort: board_outcomes.percent
+      Progress in Five Year Graduation Rate 2020-2021 Grade 9 Cohort: board_outcomes.change_points
+    excluded:
+      Board Name: *directory_name
+      Board Language: The province's row is the one whose language is English/French; a board's language is in school_directory.
+      Board Type: *directory
+      Region: *directory
+      City: *directory
+      Grade 6 EQAO Reading Results: &eqao_board EQAO's result of the board, which results holds (not compared).
+      Progress in Grade 6 EQAO Reading Results: *eqao_board
+      Grade 10 OSSLT Results: *eqao_board
+      Progress in Grade 10 OSSLT Results: *eqao_board
+  special_education:
+    file: The special education enrolment by exceptionality
+    home:
+      Academic Year: demographics.school_year
+      Area of Exceptionality: demographics.indicator
+      Total: demographics.count
+    excluded:
+      Elementary: The province's counts by school level; demographics uses the total.
+      Secondary: The province's counts by school level; demographics uses the total.
