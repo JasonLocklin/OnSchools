@@ -1,0 +1,128 @@
+---
+title: "Getting started with OnSchools"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with OnSchools}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+OnSchools gives Ontario's open school data as tidy tables: the provincial assessment results of the Education Quality and
+Accountability Office (EQAO) and the school and board information of the Ministry of Education. Each table and each column carries its
+description. This page shows how to get the data, find a table and read it.
+
+## Get the data
+
+The full data is about 45 MB of parquet files. Download it once:
+
+```{r, eval = FALSE}
+library(OnSchools)
+onschools_download()
+```
+
+The files go to a folder in your user data folder, named by the date of the release. `onschools_cache_path()` gives the folder, and
+`onschools_cache()` lists the releases you have. To keep the data somewhere else, set the environment variable `ONSCHOOLS_CACHE_PATH`
+before you download.
+
+A new release comes out as the sources update, and `onschools_connect()` opens the latest you have. To read the same data every time a
+script runs, name its release in both calls: `onschools_download("2026-12-13")` and `onschools_connect(version = "2026-12-13")`.
+
+The package also has a small sample: one school board (Waterloo Region DSB) and the province. The examples on these pages use the sample,
+so they run without a download. To use the full data, leave out `sample = TRUE`.
+
+```{r}
+library(OnSchools)
+library(dplyr, warn.conflicts = FALSE)
+
+con <- onschools_connect(sample = TRUE)
+```
+
+`onschools_connect()` opens a DuckDB database in memory with one view per table. It reads nothing into R yet.
+
+## Find a table
+
+`onschools_tables()` lists the tables, with their descriptions and the first and last school year each one has.
+
+```{r}
+onschools_tables(con) |>
+  select(table, first_school_year, last_school_year)
+```
+
+Start with these:
+
+| Table | What it holds |
+|---|---|
+| `results` | How all students did on each EQAO assessment: one row per school, board or the province, school year, assessment and subject |
+| `school_summary` | One row per school and school year: enrolment, the demographic shares and the headline results side by side |
+| `school_directory` | One row per school: name, board, level, address, location and the French programs it offers |
+| `enrolment` | The students enrolled in each school, every year since 2011-2012 |
+| `demographics` | The share of students with a characteristic, such as a first language other than English |
+
+`onschools_describe()` gives a table's columns, with each column's type, description and, for a coded column, its values.
+
+```{r}
+onschools_describe(con, "results") |>
+  select(column, description) |>
+  head(8)
+```
+
+`onschools_search()` finds tables and columns by a word in their name or description.
+
+```{r}
+onschools_search(con, "french immersion")
+```
+
+## Read a table
+
+Read a table with `tbl()` and the dplyr verbs. DuckDB does the work, and `collect()` brings the result into R.
+
+```{r}
+tbl(con, "results") |>
+  filter(org_level == "board", assessment == "G3", subject == "reading") |>
+  select(
+    school_year,
+    students = fully_participating_count,
+    board_percent = met_standard_percent,
+    province_percent = province_met_standard_percent
+  ) |>
+  arrange(school_year) |>
+  collect()
+```
+
+Each row gives the number of the board's Grade 3 students with a result in reading, and the share of them who met the provincial
+standard. The province's share in the same language is beside it.
+
+`school_summary` puts one school's main figures on one row:
+
+```{r}
+tbl(con, "school_summary") |>
+  filter(school_year == "2024-2025", !is.na(g6_mathematics_met_standard_percent)) |>
+  select(school_name, enrolment_count, low_income_percent, g6_mathematics_met_standard_percent) |>
+  head(5) |>
+  collect()
+```
+
+Before you compare schools or years, read `vignette("comparing")`. It explains the rows that are not schools, the values that EQAO
+and the Ministry do not report, and the small counts.
+
+## Close the connection
+
+```{r}
+DBI::dbDisconnect(con)
+```
+
+## A school board's own data
+
+A school board can build its own EQAO files into a dataset with the eqaoetl project. That dataset has the same keys and column names.
+Open it with `onschools_connect(dir = "<the project's folder>/data/restricted")`, and the functions on this page work on it the same way.
+
+## Credit the sources
+
+The data contains information licensed under the
+[Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario). EQAO's assessment data is used under
+licence. When you publish a figure or a table made from it, name EQAO and the Ministry of Education as the sources.
+`citation("OnSchools")` gives the citation of the package.

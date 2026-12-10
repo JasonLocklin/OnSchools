@@ -1,0 +1,26 @@
+url: https://OnSchools.data.Locklin.science/
+template:
+  bootstrap: 5
+
+articles:
+  - title: Articles
+    contents:
+      - OnSchools
+      - comparing
+      - joining
+
+reference:
+  - title: Get the data
+    contents:
+      - onschools_download
+  - title: Read the data
+    contents:
+      - onschools_connect
+      - onschools_tables
+      - onschools_describe
+      - onschools_search
+  - title: The downloaded releases
+    contents:
+      - onschools_cache_path
+      - onschools_cache
+      - onschools_remove

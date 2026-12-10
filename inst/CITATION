@@ -1,0 +1,8 @@
+bibentry(
+  bibtype = "Manual",
+  title = "OnSchools: Ontario School Data, Tidy and Documented",
+  author = person("Jason", "Locklin"),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  url = "https://OnSchools.data.Locklin.science/"
+)
