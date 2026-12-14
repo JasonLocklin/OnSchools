@@ -1,0 +1,3 @@
+/* pkgdown's bg-light class would paint over the header colour of the site's brand */
+.navbar { background-color: var(--brand-header) !important; }
+.navbar .text-muted { color: var(--bs-navbar-color) !important; }
