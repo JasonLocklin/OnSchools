@@ -7,7 +7,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/JasonLocklin/OnSchools/blob/2026-12-14/inst/CITATION)
+[`inst/CITATION`](https://github.com/JasonLocklin/OnSchools/blob/main/inst/CITATION)
 
 Locklin J (2026). *OnSchools: Ontario School Data, Tidy and Documented*.
 R package version 0.1.0, <https://OnSchools.data.Locklin.science/>.
