@@ -14,7 +14,9 @@ R:
 
 Every table and every column has a description. The tables share one
 school number and one board number, so they join with each other, with
-the Ministry’s own files and with Statistics Canada’s census data.
+the Ministry’s own files and with Statistics Canada’s census data. This
+package is used to provide the data for the [Ontario
+Schools](https://data.locklin.science/ontarioschooldata/) website.
 
 ## Install
 
