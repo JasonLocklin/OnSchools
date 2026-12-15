@@ -8,7 +8,8 @@ OnSchools gives Ontario's open school data as tidy, documented tables in R:
   2011-2012, enrolment by grade, student demographics, graduation and credits, and licensed child care in schools.
 
 Every table and every column has a description. The tables share one school number and one board number, so they join with each other,
-with the Ministry's own files and with Statistics Canada's census data.
+with the Ministry's own files and with Statistics Canada's census data. This package is used to provide the data for the 
+[Ontario Schools](https://data.locklin.science/ontarioschooldata/) website.
 
 ## Install
 
